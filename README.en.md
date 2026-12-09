@@ -1,11 +1,14 @@
 <div align="center">
 <pre>
- █   █ ███ █   █ ███ ████  █████  ████  ███  █   █
- ██ ██  █  ██  █  █  █   █ █     █     █   █ ██  █
- █ █ █  █  █ █ █  █  ████  ███   █     █   █ █ █ █
- █   █  █  █  ██  █  █ █   █     █     █   █ █  ██
- █   █  █  █   █  █  █  █  █     █     █   █ █   █
- █   █ ███ █   █ ███ █   █ █████  ████  ███  █   █
+            ·       ·       ·
+      ·           ╲ │ ╱           ·
+   ·               ╲│╱               ·
+ ·      ────────────●────────────      ·
+   ·               ╱│╲               ·
+      ·           ╱ │ ╲           ·
+            ·       ·       ·
+
+            M I N I R E C O N
 </pre>
 
 **Recon, web probing, injection checks and small utilities — in one local console.**
@@ -206,6 +209,28 @@ python3 selftest.py
 ```
 
 Starts a temporary lab (8799) and console (8798) and runs 30 checks: JSON assertions for 15 modules, directory brute-force finding `/admin`, asset-library ingest and diff, clear errors when a host is unreachable, console page/API/CSRF/public-target blocking, and sqlmap dangerous-flag blocking. All must pass.
+
+## MiniRecon vs. a full Kali install
+
+| | MiniRecon | Full Kali |
+| --- | --- | --- |
+| Size | One directory, about 200 KB of code | Multi-GB image |
+| Install | Double-click the app, or `python3 minirecon.py web` | Install an OS / VM / WSL |
+| Modules | 23 detection modules, add what you need | 600+ tools, most of them unused |
+| Daily use | Authorized testing, teaching, lab practice | Full-stack pentesting, forensics, wireless |
+| Maintenance | One maintainer, change it at will | A distribution team |
+
+## FAQ
+
+**Does it need root?** No. The port scanner is TCP connect, no raw sockets; only ping / traceroute / whois shell out, and they work as long as the OS has them.
+
+**Windows / Linux?** The code is standard library only, so it should run anywhere; it is tested on macOS, Linux has no full regression pass, Windows is untested.
+
+**Will it look like a hacking tool?** It only detects, it never sends exploit payloads; loopback and private ranges pass by default, public targets need two confirmations, and there is no "run arbitrary command" box. Guardrails are not a license though — scanning systems you have no authorization for is your responsibility.
+
+**Why not scan all 65,535 ports?** Full-port scans are slow and noisy; for day-to-day testing `--ports` is more practical. When you really need a full scan, nmap / naabu do it better and MiniRecon does not reimplement them.
+
+**Where do reports go?** `reports/`, named by timestamp: `.json` for scripts, `.md` for humans. The asset library lives in `cache/assets.db`.
 
 ## Known limits
 
