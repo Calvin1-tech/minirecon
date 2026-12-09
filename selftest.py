@@ -177,6 +177,23 @@ def main() -> int:
             print(f"FAIL report-html: exit {proc.returncode} sample={sample}")
             failed += 1
 
+        # 英文报告：--lang en 生成的文件里外壳和发现项都该是英文
+        proc = run(["report", "--all", "--lang", "en"])
+        en_ok = False
+        for path in sorted((BASE / "reports").glob("*.html")):
+            text = path.read_text(encoding="utf-8")
+            if "Assessment Report" in text and "检查报告" not in text:
+                body = text.split("<main", 1)[-1]
+                import re as _re
+                if not _re.search(r"[\u4e00-\u9fff]", body):
+                    en_ok = True
+                    break
+        if proc.returncode == 0 and en_ok:
+            print("PASS report-en: 英文报告无中文残留")
+        else:
+            print(f"FAIL report-en: exit {proc.returncode} en_ok={en_ok}")
+            failed += 1
+
         # ---- 资产库：scan 自动入库 → list 能看到 → diff 给出可读结论 ----
         proc = run(["assets", "list"])
         if proc.returncode == 0 and "127.0.0.1" in proc.stdout:

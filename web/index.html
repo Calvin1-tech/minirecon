@@ -252,7 +252,8 @@ main{padding:26px 34px 60px;max-width:1100px;width:100%}
         <a class="doclink" id="doclink" href="/docs/index.html" target="_blank" rel="noreferrer">本模块教程 →</a>
       </div>
       <div class="topright">
-        <a class="pill link" href="/docs/index.html" target="_blank" rel="noreferrer">模块手册 ↗</a>
+        <a class="pill link" id="manual" href="/docs/index.html" target="_blank" rel="noreferrer">模块手册 ↗</a>
+        <button id="lang" class="pill link" type="button" title="Switch language">EN</button>
         <div class="pills" id="pills"></div>
         <button id="quit" type="button" class="quit">停止服务</button>
       </div>
@@ -404,6 +405,97 @@ const DOCS = {scan:"port", fingerprint:"head", dns:"res", net:"net", subdomain:"
 const SEV_LABEL = {high:"高危", medium:"中危", low:"低危", info:"信息"};
 const SEV_RANK = {high:0, medium:1, low:2, info:3};
 const $ = (id) => document.getElementById(id);
+
+// ---------- 语言 ----------
+let LANG = localStorage.getItem("minirecon.lang") || "zh";
+const en = () => LANG === "en";
+
+const EN_UI = {
+  ver:"authorized targets only",
+  auth:"I am authorized to test the target",
+  authSub:"required for public targets",
+  langBtn:"中文", manual:"Module guide ↗", quit:"Stop service",
+  run:"Run", running:"Running", hist:"This session", noHist:"No runs yet",
+  empty:'Pick a module on the left, fill in the target, then press <b>Run</b>.<br>First time? Press <b>Start</b> at the bottom left to boot the local lab.',
+  emptyMod:'Fill in the parameters, then press <b>Run</b>. Module: ',
+  none:"No obvious findings.", ok:"Done", bad:"Incomplete",
+  missing:" is required", opt:" (optional)",
+  confirmQuit:"Stop the MiniRecon service? Running tasks abort and the lab shuts down.",
+  stoppedTitle:"Service stopped", stoppedSub:"Close this tab; double-click MiniRecon.app to start again.",
+  sqlmapYes:"sqlmap ready", sqlmapNo:"sqlmap missing", labOn:"lab", labOff:"lab not running", start:"Start", stop:"Stop",
+  reqFail:"Request failed: "
+};
+
+const EN_MODULES = {
+  scan:{name:"Port scan", desc:"TCP connect scan; for http(s) targets it also grabs the HTTP fingerprint and missing security headers."},
+  fingerprint:{name:"HTTP fingerprint", desc:"Status code, title, response headers, tech-stack clues and missing security headers."},
+  dns:{name:"DNS lookup", desc:"A / AAAA / reverse lookup. Public domains need no authorization tick."},
+  net:{name:"Network tools", desc:"ping / traceroute / whois via the system commands."},
+  subdomain:{name:"Subdomain enum", desc:"Built-in wordlist against DNS, with wildcard filtering. Back-office and staging hosts often live here."},
+  banner:{name:"Banner grab", desc:"Connect and read the service greeting (SSH / FTP / Redis / HTTP…)."},
+  expose:{name:"Exposure check", desc:"Look at your own entry point like an attacker: PTR, WHOIS, open ports, banners, certificate. Use self for your public egress IP."},
+  shodan:{name:"Shodan profile", desc:"No signup, no packets: historical ports, hostnames, fingerprints and CVEs from Shodan's weekly snapshot. Use self for your own IP."},
+  assets:{name:"Asset library", desc:"Historical snapshots for a target, diffing new / closed ports and banner changes. scan and banner record automatically."},
+  dirb:{name:"Directory brute", desc:"Built-in wordlist for admin, backups, configs, .git and friends, with soft-404 filtering."},
+  ssl:{name:"SSL certificate", desc:"Subject, issuer, validity and SHA256 fingerprint, plus an expiry check."},
+  xss:{name:"XSS reflection", desc:"Inject a unique marker into query and form fields, see if it comes back verbatim."},
+  cors:{name:"CORS check", desc:"Send a custom Origin and see whether the server reflects it, with credentials allowed."},
+  leak:{name:"Data leak", desc:"Scan a page for API keys, private keys, emails, internal addresses and commented-out secrets. Read-only."},
+  redirect:{name:"Open redirect", desc:"Put an external domain into common redirect parameters and see if the server follows it."},
+  tlsconf:{name:"TLS config", desc:"Probe each protocol version for outdated TLS 1.0/1.1 and weak ciphers. Needs local openssl."},
+  sqli:{name:"SQL injection", desc:"Error-based plus boolean-based checks on URL parameters and forms. Detection only, no dumping."},
+  sqlmap:{name:"sqlmap", desc:"Hand a confirmed hole to sqlmap. Takeover and file access flags are blocked."},
+  flow:{name:"One-shot flow", desc:"Profile, detect, session, IDOR, API discovery — then a report draft and a short to-do list."},
+  audit:{name:"One-shot audit", desc:"Recon plus common web checks in one run: attack surface, what reproduces now, next commands."},
+  codec:{name:"Codec", desc:"Hash, Base64, URL, Hex and ROT13 conversions, all local."},
+  jwt:{name:"JWT decode", desc:"Decode header and payload. No signature check, no cracking."},
+  payload:{name:"Reverse shell", desc:"Generate reverse-shell text to pair with nc. Text only, never executed."}
+};
+
+const EN_LABEL = {
+  "目标":"Target","端口":"Ports","单口超时（秒）":"Per-port timeout (s)","目标 URL":"Target URL",
+  "超时（秒）":"Timeout (s)","域名或 IP":"Domain or IP","动作":"Action","域名":"Domain",
+  "单次解析超时（秒）":"Per-query timeout (s)","并发":"Concurrency","你的域名或公网 IP":"Your domain or public IP",
+  "只测这些端口":"Only these ports","IP 或域名":"IP or domain","单请求超时（秒）":"Per-request timeout (s)",
+  "不测页面表单":"Skip page forms","POST 数据":"POST body","Cookie":"Cookie","额外参数":"Extra arguments",
+  "登录地址":"Login URL","账号 A":"Account A","账号 B":"Account B","资源模板":"Resource template",
+  "模板 ID 取值":"Template IDs","低权不该进的路径":"Paths a low-priv user should not reach",
+  "第二账号 Cookie":"Second-account cookie","深度检测（目录 / XSS / SQL 注入）":"Deep checks (dir / XSS / SQLi)",
+  "操作":"Operation","输入":"Input","JWT":"JWT","监听地址":"Listen address","监听端口":"Listen port"
+};
+
+const EN_PH = {
+  "IP、域名或 URL，如 127.0.0.1:8765":"IP, domain or URL, e.g. 127.0.0.1:8765",
+  "留空=常见端口；也可 80,443,8000-8100":"Empty = common ports; or 80,443,8000-8100",
+  "留空=常见端口":"Empty = common ports",
+  "留空=常见端口；也可 80,443":"Empty = common ports; or 80,443",
+  "example.com 或 203.0.113.10":"example.com or 203.0.113.10",
+  "example.com 或公网 IP；self = 自己的公网出口":"example.com or a public IP; self = your own egress IP",
+  "IP 或域名":"IP or domain",
+  "可留空，如 username=a&password=b":"Optional, e.g. username=a&password=b",
+  "可留空":"Optional",
+  "如 http://127.0.0.1:8765/login":"e.g. http://127.0.0.1:8765/login",
+  "user:pass，如 alice:wonderland":"user:pass, e.g. alice:wonderland",
+  "user:pass，如 bob:builder":"user:pass, e.g. bob:builder",
+  "如 …/api/orders?id={id}":"e.g. …/api/orders?id={id}",
+  "如 1-20,32":"e.g. 1-20,32",
+  "如 /admin,/manage":"e.g. /admin,/manage",
+  "已有会话可不填登录":"Leave empty if you already have a cookie"
+};
+
+const EN_GROUP = {"侦察":"Recon","Web 探测":"Web probing","注入":"Injection","工具箱":"Toolbox"};
+const EN_SEV = {high:"High", medium:"Medium", low:"Low", info:"Info"};
+
+function __mod(id) {
+  const m = MODULES[id];
+  if (!en() || !EN_MODULES[id]) return m;
+  return Object.assign({}, m, EN_MODULES[id]);
+}
+function L(s) { return en() ? (EN_LABEL[s] || s) : s; }
+function PH(s) { return en() ? (EN_PH[s] || s) : s; }
+function sevLabel(k) { return en() ? (EN_SEV[k] || k) : (SEV_LABEL[k] || k); }
+function groupName(g) { return en() ? (EN_GROUP[g] || g) : g; }
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let current = "scan";
@@ -413,29 +505,36 @@ const values = {};
 const authEl = $("auth");
 
 // ---------- 侧栏 ----------
-for (const group of GROUP_ORDER) {
-  const wrap = document.createElement("div");
-  wrap.innerHTML = `<div class="grp">${group}</div>`;
-  for (const [id, mod] of Object.entries(MODULES)) {
-    if (mod.group !== group) continue;
-    const b = document.createElement("button");
-    b.className = "item"; b.type = "button"; b.dataset.id = id;
-    b.innerHTML = `<span class="tag">${esc(mod.tag)}</span><span class="nm">${esc(mod.name)}</span>`;
-    b.onclick = () => select(id);
-    wrap.appendChild(b);
+function buildNav() {
+  $("nav").innerHTML = "";
+  for (const group of GROUP_ORDER) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<div class="grp">${esc(groupName(group))}</div>`;
+    for (const [id, m] of Object.entries(MODULES)) {
+      if (m.group !== group) continue;
+      const b = document.createElement("button");
+      b.className = "item" + (id === current ? " on" : "");
+      b.type = "button"; b.dataset.id = id;
+      b.innerHTML = `<span class="tag">${esc(m.tag)}</span><span class="nm">${esc(__mod(id).name)}</span>`;
+      b.onclick = () => select(id);
+      wrap.appendChild(b);
+    }
+    $("nav").appendChild(wrap);
   }
-  $("nav").appendChild(wrap);
 }
 
 function select(id) {
   current = id;
   const mod = MODULES[id];
   document.querySelectorAll(".item").forEach(el => el.classList.toggle("on", el.dataset.id === id));
-  $("ptitle").textContent = mod.name;
-  $("pdesc").textContent = mod.desc;
+  const m = __mod(id);
+  $("ptitle").textContent = m.name;
+  $("pdesc").textContent = m.desc;
   $("doclink").href = "/docs/" + (DOCS[id] || "index") + ".html";
-  renderForm(mod);
-  $("result").innerHTML = `<div class="empty">填好参数，按 <b>运行</b>。当前模块：<b>${esc(mod.name)}</b></div>`;
+  renderForm(m);
+  $("result").innerHTML = en()
+    ? `<div class="empty">Fill in the parameters, then press <b>Run</b>. Module: <b>${esc(m.name)}</b></div>`
+    : `<div class="empty">填好参数，按 <b>运行</b>。当前模块：<b>${esc(m.name)}</b></div>`;
   $("timer").textContent = "";
 }
 
@@ -448,17 +547,17 @@ function renderForm(mod) {
     wrap.className = "field" + (f.wide || f.type === "textarea" ? " wide" : "");
     const v = f.n in saved ? saved[f.n] : f.v;
     if (f.type === "check") {
-      wrap.innerHTML = `<label class="check"><input type="checkbox" id="f_${f.n}" ${v ? "checked" : ""}> ${esc(f.l)}</label>`;
+      wrap.innerHTML = `<label class="check"><input type="checkbox" id="f_${f.n}" ${v ? "checked" : ""}> ${esc(L(f.l))}</label>`;
     } else if (f.type === "select") {
-      wrap.innerHTML = `<label for="f_${f.n}">${esc(f.l)}</label>
+      wrap.innerHTML = `<label for="f_${f.n}">${esc(L(f.l))}</label>
         <select id="f_${f.n}">${f.options.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
     } else if (f.type === "textarea") {
-      wrap.innerHTML = `<label for="f_${f.n}">${esc(f.l)}</label>
-        <textarea id="f_${f.n}" placeholder="${esc(f.ph || "")}">${esc(v)}</textarea>`;
+      wrap.innerHTML = `<label for="f_${f.n}">${esc(L(f.l))}</label>
+        <textarea id="f_${f.n}" placeholder="${esc(PH(f.ph || ""))}">${esc(v)}</textarea>`;
     } else {
-      wrap.innerHTML = `<label for="f_${f.n}">${esc(f.l)}${f.req ? "" : "（可选）"}</label>
+      wrap.innerHTML = `<label for="f_${f.n}">${esc(L(f.l))}${f.req ? "" : (en() ? EN_UI.opt : "（可选）")}</label>
         <input id="f_${f.n}" type="${f.type === "number" ? "number" : "text"}"
-          value="${esc(v)}" placeholder="${esc(f.ph || "")}">`;
+          value="${esc(v)}" placeholder="${esc(PH(f.ph || ""))}">`;
     }
     form.appendChild(wrap);
   }
@@ -485,12 +584,12 @@ async function run() {
   const mod = MODULES[current];
   const params = gather();
   const missing = (mod.fields || []).find(f => f.req && !String(params[f.n] ?? "").trim());
-  if (missing) { flash(`${missing.l} 不能为空`); return; }
+  if (missing) { flash(en() ? `${L(missing.l)} is required` : `${missing.l} 不能为空`); return; }
 
   running = true;
   const t0 = performance.now();
   $("run").disabled = true;
-  $("runlabel").textContent = "运行中";
+  $("runlabel").textContent = en() ? EN_UI.running : "运行中";
   $("runbar").classList.add("live");
   $("timer").textContent = "0.0s";
   const tick = setInterval(() => { $("timer").textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s"; }, 100);
@@ -499,19 +598,19 @@ async function run() {
     const resp = await fetch("/api/run", {
       method: "POST",
       headers: {"Content-Type": "application/json", "X-MiniRecon": "1"},
-      body: JSON.stringify({module: current, params})
+      body: JSON.stringify({module: current, params, lang: LANG})
     });
     const data = await resp.json();
     data.elapsed = data.elapsed ?? ((performance.now() - t0) / 1000).toFixed(2);
     render(data);
     addHistory(data, mod);
   } catch (err) {
-    render({ok:false, summary:"请求失败：" + err.message, cards:[], text:""});
+    render({ok:false, summary:(en() ? EN_UI.reqFail : "请求失败：") + err.message, cards:[], text:""});
   } finally {
     clearInterval(tick);
     running = false;
     $("run").disabled = false;
-    $("runlabel").textContent = "运行";
+    $("runlabel").textContent = en() ? EN_UI.run : "运行";
     $("runbar").classList.remove("live");
     $("timer").textContent = ((performance.now() - t0) / 1000).toFixed(2) + "s";
   }
@@ -525,7 +624,7 @@ function flash(msg) {
 function render(data) {
   const cards = (data.cards || []).slice().sort((a, b) => (SEV_RANK[a.severity] ?? 9) - (SEV_RANK[b.severity] ?? 9));
   const head = `<div class="rhead">
-    <span class="state ${data.ok === false ? "bad" : "ok"}">${data.ok === false ? "未完成" : "完成"}</span>
+    <span class="state ${data.ok === false ? "bad" : "ok"}">${data.ok === false ? (en() ? EN_UI.bad : "未完成") : (en() ? EN_UI.ok : "完成")}</span>
     <span class="summary">${esc(data.summary || "")}</span>
     <span class="elapsed">${esc(data.elapsed ?? "")}s</span>
   </div>`;
@@ -534,7 +633,7 @@ function render(data) {
     const cls = detail.includes("\n") ? "cd pre" : "cd";
     const meta = Object.entries(c.meta || {}).filter(([k]) => k !== "target");
     return `<article class="card ${esc(c.severity || "info")}" style="animation-delay:${Math.min(120, cards.indexOf(c) * 24)}ms">
-      <div class="ct"><span class="sev">${esc(SEV_LABEL[c.severity] || c.severity || "信息")}</span><b>${esc(c.title)}</b></div>
+      <div class="ct"><span class="sev">${esc(sevLabel(c.severity) || "信息")}</span><b>${esc(c.title)}</b></div>
       ${detail ? `<p class="${cls}">${esc(detail)}</p>` : ""}
       ${meta.length ? `<dl class="meta">${meta.map(([k, v]) =>
         `<dt>${esc(k)}</dt><dd>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</dd>`).join("")}</dl>` : ""}
@@ -542,13 +641,13 @@ function render(data) {
   }).join("");
   const text = data.text ? `<pre class="term">${esc(data.text)}</pre>` : "";
   const none = (!cards.length && !data.text)
-    ? `<div class="empty">没有发现明显问题。</div>` : "";
+    ? `<div class="empty">${en() ? EN_UI.none : "没有发现明显问题。"}</div>` : "";
   $("result").innerHTML = head + body + text + none;
 }
 
 // ---------- 历史 ----------
 function addHistory(data, mod) {
-  const entry = {title: mod.name, ok: data.ok, summary: data.summary || "", data, t: new Date()};
+  const entry = {title: __mod(current).name, ok: data.ok, summary: data.summary || "", data, t: new Date()};
   history.unshift(entry);
   history = history.slice(0, 8);
   $("hist").innerHTML = history.map((e, i) => `
@@ -569,10 +668,11 @@ async function loadState() {
   try {
     const r = await fetch("/api/state");
     const s = await r.json();
-    $("verline").textContent = `v${s.version} · 仅授权目标`;
+    $("verline").textContent = `v${s.version} · ${en() ? EN_UI.ver : "仅授权目标"}`;
     $("pills").innerHTML = [
       `<span class="pill">Python ${esc(s.python)}</span>`,
-      s.sqlmap ? `<span class="pill good">sqlmap 已装</span>` : `<span class="pill warn">sqlmap 未装</span>`,
+      s.sqlmap ? `<span class="pill good">${en() ? EN_UI.sqlmapYes : "sqlmap 已装"}</span>`
+               : `<span class="pill warn">${en() ? EN_UI.sqlmapNo : "sqlmap 未装"}</span>`,
       `<span class="pill">127.0.0.1 only</span>`
     ].join("");
     updateLab(s.lab);
@@ -581,9 +681,9 @@ async function loadState() {
 function updateLab(lab) {
   $("labdot").classList.toggle("live", !!lab.running);
   $("labtext").innerHTML = lab.running
-    ? `靶场 <a href="${esc(lab.url)}" target="_blank" style="color:var(--accent);text-decoration:none">:${lab.port}</a>`
-    : "靶场未启动";
-  $("labbtn").textContent = lab.running ? "停止" : "启动";
+    ? `${en() ? EN_UI.labOn : "靶场"} <a href="${esc(lab.url)}" target="_blank" style="color:var(--accent);text-decoration:none">:${lab.port}</a>`
+    : (en() ? EN_UI.labOff : "靶场未启动");
+  $("labbtn").textContent = lab.running ? (en() ? EN_UI.stop : "停止") : (en() ? EN_UI.start : "启动");
   $("labbtn").dataset.on = lab.running ? "1" : "0";
 }
 async function toggleLab() {
@@ -614,15 +714,45 @@ document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); run(); }
 });
 
+function applyChrome() {
+  document.documentElement.lang = en() ? "en" : "zh-CN";
+  document.title = en() ? "MiniRecon · authorized testing console" : "MiniRecon · 授权测试控制台";
+  $("lang").textContent = en() ? EN_UI.langBtn : "EN";
+  $("manual").textContent = en() ? EN_UI.manual : "模块手册 ↗";
+  $("quit").textContent = en() ? EN_UI.quit : "停止服务";
+  $("doclink").textContent = en() ? "Module guide →" : "本模块教程 →";
+  const h2 = document.querySelector(".hist h2");
+  if (h2) h2.textContent = en() ? EN_UI.hist : "本次会话";
+  const authLabel = document.querySelector(".auth > span:last-child");
+  if (authLabel) authLabel.innerHTML = en()
+    ? `${esc(EN_UI.auth)}<br><span style="color:var(--dim);font-size:11px">${esc(EN_UI.authSub)}</span>`
+    : `我已获得目标授权<br><span style="color:var(--dim);font-size:11px">公网目标必须勾选</span>`;
+  $("runlabel").textContent = en() ? EN_UI.run : "运行";
+  if (!history.length) {
+    $("hist").innerHTML = `<li style="color:var(--dim);font-size:12px">${en() ? EN_UI.noHist : "还没有运行记录"}</li>`;
+  }
+}
+
+$("lang").addEventListener("click", () => {
+  LANG = en() ? "zh" : "en";
+  localStorage.setItem("minirecon.lang", LANG);
+  applyChrome();
+  buildNav();
+  select(current);
+  loadState();
+});
+
+buildNav();
+applyChrome();
 select("scan");
 loadState();
 
 document.getElementById("quit").addEventListener("click", async () => {
-  if (!confirm("停止 MiniRecon 后台服务？正在跑的任务会中断，靶场会一起关掉。")) return;
+  if (!confirm(en() ? EN_UI.confirmQuit : "停止 MiniRecon 后台服务？正在跑的任务会中断，靶场会一起关掉。")) return;
   try {
     await fetch("/api/quit", {method:"POST", headers:{"X-MiniRecon":"1","Content-Type":"application/json"}, body:"{}"});
   } catch (e) {}
-  document.body.innerHTML = '<div class="stopped">后台服务已停止<span>关掉这个页面即可；下次双击 MiniRecon.app 重新启动。</span></div>';
+  document.body.innerHTML = `<div class="stopped">${en() ? EN_UI.stoppedTitle : "后台服务已停止"}<span>${en() ? EN_UI.stoppedSub : "关掉这个页面即可；下次双击 MiniRecon.app 重新启动。"}</span></div>`;
 });
 </script>
 </body>

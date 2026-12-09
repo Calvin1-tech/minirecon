@@ -4,7 +4,7 @@ set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"
 DST="$HOME/MiniRecon"
 mkdir -p "$DST/web" "$DST/lab" "$DST/reports"
-cp -a "$SRC/minirecon.py" "$SRC/web.py" "$SRC/selftest.py" "$DST/"
+cp -a "$SRC/minirecon.py" "$SRC/web.py" "$SRC/i18n.py" "$SRC/selftest.py" "$DST/"
 cp -a "$SRC/launcher.command" "$DST/MiniRecon.command"
 chmod +x "$DST/MiniRecon.command"
 cp -a "$SRC/web/index.html" "$DST/web/"

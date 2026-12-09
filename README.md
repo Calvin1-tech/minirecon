@@ -189,7 +189,7 @@ python3 minirecon.py banner <目标> [--ports 22,80,6379] [--json]
 python3 minirecon.py expose <自己的域名或公网 IP|self> [--ports ...] [--json]
 python3 minirecon.py shodan <IP 或域名|self> [--no-cache] [--json]
 python3 minirecon.py assets list | show <目标> | diff <目标> [--source scan] | prune [--keep 20]
-python3 minirecon.py report [<报告.json>] [--all] [--open]
+python3 minirecon.py report [<报告.json>] [--all] [--open] [--lang en]
 python3 minirecon.py dns <域名或 IP> [--json]
 python3 minirecon.py net <ping|traceroute|whois> <目标> [--json]
 python3 minirecon.py codec <文本> --op <md5|sha256|base64|base64-decode|url|url-decode|hex|hex-decode|rot13>
@@ -202,7 +202,8 @@ python3 minirecon.py lab start|reset [--port 8765]
 - `shodan` 是唯一不走授权闸门的查询类命令：它只读 Shodan 的公开索引（免费 InternetDB 接口），不向目标发包；结果缓存在 `cache/internetdb/`，7 天内不重复请求。
 - `assets` 是本地旁路：scan / banner / expose 跑完自动存快照到 `cache/assets.db`，`diff` 只比同一来源的最近两张（scan 跟 scan 比），每个目标自动保留最近 200 张。
 - 远端类命令（scan/sqli/dirb/xss/cors/sqlmap/subdomain/leak/redirect/banner/expose）都需要过授权闸门：内网自动放行，公网需 `--authorized`，交互终端还要手输主机名，非交互再加 `--yes`。
-- 报告：每次远端检查都写 `reports/<时间>-<类型>.json`、`.md`，以及一份**样式内联的单文件 `.html`**（可直接发给别人或打印）；`report` 命令可以把旧报告重新渲染 / 直接打开。
+- 报告：每次远端检查都写 `reports/<时间>-<类型>.json`、`.md`，以及一份**样式内联的单文件 `.html`**（可直接发给别人或打印）；`report` 命令可以把旧报告重新渲染 / 直接打开。加 `--lang en`（或 `MINIRECON_LANG=en`）输出英文报告。
+- 双语：控制台右上角 `EN / 中文` 一键切换（记住选择）；报告外壳和发现项文案一起切，术语表在 `i18n.py`。
 
 ## 安全设计（有意为之）
 

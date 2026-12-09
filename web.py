@@ -31,6 +31,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import i18n as _i18n
 import minirecon as mk
 
 HERE = Path(__file__).resolve().parent
@@ -595,6 +596,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"ok": False, "module": module,
                                     "summary": f"执行出错：{type(exc).__name__}: {exc}",
                                     "cards": [], "text": "", "elapsed": 0})
+        if (payload.get("lang") or "zh") == "en":
+            result["summary"] = _i18n.tr(result.get("summary") or "", "en")
+            for card in result.get("cards") or []:
+                card["title"] = _i18n.tr(card.get("title") or "", "en")
+                card["detail"] = _i18n.tr(card.get("detail") or "", "en")
         return self._json(200, result)
 
 
