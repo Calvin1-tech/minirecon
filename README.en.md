@@ -182,6 +182,7 @@ python3 minirecon.py banner <target> [--ports 22,80,6379] [--json]
 python3 minirecon.py expose <your-domain-or-public-IP|self> [--ports ...] [--json]
 python3 minirecon.py shodan <IP-or-domain|self> [--no-cache] [--json]
 python3 minirecon.py assets list | show <target> | diff <target> [--source scan] | prune [--keep 20]
+python3 minirecon.py report [<report.json>] [--all] [--open]
 python3 minirecon.py dns <domain-or-IP> [--json]
 python3 minirecon.py net <ping|traceroute|whois> <target> [--json]
 python3 minirecon.py codec <text> --op <md5|sha256|base64|base64-decode|url|url-decode|hex|hex-decode|rot13>
@@ -194,7 +195,7 @@ python3 minirecon.py lab start|reset [--port 8765]
 - `shodan` is the only lookup command that skips the authorization gate: it reads Shodan's public index (free InternetDB API) and never sends packets to the target; results are cached for 7 days.
 - `assets` works locally: scan / banner / expose store snapshots into `cache/assets.db`; `diff` compares the two most recent snapshots **from the same source**, keeping the latest 200 per target.
 - Every remote command (scan/sqli/dirb/xss/cors/sqlmap/subdomain/leak/redirect/banner/expose) passes the authorization gate: private ranges pass, public targets need `--authorized`, an interactive terminal also asks you to retype the hostname, and non-interactive runs need `--yes`.
-- Reports: every remote check writes `reports/<time>-<kind>.json` and `.md`.
+- Reports: every remote check writes `reports/<time>-<kind>.json`, `.md`, and a self-contained single-file `.html` (inline styles, no external assets) you can send or print; `report` re-renders or opens old reports.
 
 ## Security design (deliberate)
 

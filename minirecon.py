@@ -48,7 +48,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 BASE_DIR = Path(__file__).resolve().parent
 REPORT_DIR = BASE_DIR / "reports"
 LAB_APP = BASE_DIR / "lab" / "app.py"
@@ -871,7 +871,186 @@ def save_report(kind: str, target: str, findings: list, meta: dict | None = None
         lines.append("没有发现。")
     md_path = base.with_suffix(".md")
     md_path.write_text("\n".join(lines), encoding="utf-8")
+    try:
+        write_html_report(json_path)
+    except Exception as exc:  # 报告渲染失败不该让检测结果丢失
+        print(f"[warn] HTML 报告渲染失败：{exc}", file=sys.stderr)
     return str(json_path)
+
+
+# ---------------------------------------------------------------- HTML 报告
+#
+# 每个报告除了 .json / .md，再落一份自包含的 .html：样式内联、不引任何外部资源，
+# 双击就能看、能发给别人、能直接打印。用浅色而不是控制台的深色，因为报告的读者
+# 通常在纸面、PDF 或别人的屏幕上。
+
+_SEV = {
+    "high": ("高危", "#b42318", "#fef3f2"),
+    "medium": ("中危", "#b54708", "#fffaeb"),
+    "low": ("低危", "#175cd3", "#eff8ff"),
+    "info": ("信息", "#475467", "#f8fafc"),
+}
+_SEV_ORDER = ["high", "medium", "low", "info"]
+
+
+def _esc(value) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def _when(value) -> str:
+    return _esc(str(value or "").replace("T", " "))
+
+
+def render_html_report(payload: dict) -> str:
+    findings = payload.get("findings") or []
+    counts = {key: 0 for key in _SEV_ORDER}
+    for finding in findings:
+        severity = str(finding.get("severity") or "info").lower()
+        counts[severity if severity in counts else "info"] += 1
+    chips = "".join(
+        f'<span class="chip chip-{key}">{_SEV[key][0]} <b>{counts[key]}</b></span>'
+        for key in _SEV_ORDER if counts[key]
+    ) or '<span class="chip chip-info">没有发现</span>'
+
+    cards = []
+    for index, finding in enumerate(findings, 1):
+        severity = str(finding.get("severity") or "info").lower()
+        if severity not in _SEV:
+            severity = "info"
+        title = finding.get("title") or finding.get("type") or "发现"
+        detail = str(finding.get("detail") or "")
+        if detail.strip().lower() in ("unknown", "none", "n/a", "null"):
+            detail = ""
+        extras = [
+            (key, value) for key, value in finding.items()
+            if key not in ("type", "severity", "title", "detail")
+        ]
+        rows = "".join(
+            f'<tr><th>{_esc(key)}</th><td>{_esc(value)}</td></tr>' for key, value in extras
+        )
+        cards.append(
+            f'<div class="card sev-{severity}">'
+            f'<h3>{index}. {_esc(title)}'
+            f' <span class="tag tag-{severity}">{_SEV[severity][0]}</span></h3>'
+            + (f"<p>{_esc(detail)}</p>" if detail else "")
+            + (f'<table class="kv">{rows}</table>' if rows else "")
+            + "</div>"
+        )
+
+    kind = payload.get("kind", "report")
+    meta = payload.get("meta") or {}
+    meta_rows = "".join(
+        f"<div><span>{_esc(key)}</span><b>{_esc(value)}</b></div>"
+        for key, value in meta.items() if isinstance(value, (str, int, float))
+    )
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniRecon {_esc(kind)} 报告 · {_esc(payload.get('target', ''))}</title>
+<style>
+  :root {{ --ink:#101828; --muted:#667085; --line:#eaecf0; --bg:#f8fafc; }}
+  * {{ box-sizing:border-box; }}
+  body {{ margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.7 -apple-system,"PingFang SC","Segoe UI",Roboto,sans-serif; }}
+  .wrap {{ max-width:880px; margin:0 auto; padding:44px 24px 56px; }}
+  header {{ display:flex; align-items:center; gap:14px; }}
+  .mark {{ width:42px; height:42px; border-radius:12px; background:#0b0f14;
+           color:#6ee7b7; font:600 20px/42px ui-monospace,Menlo,monospace;
+           text-align:center; }}
+  h1 {{ font-size:22px; margin:0; }}
+  .sub {{ color:var(--muted); font-size:13px; }}
+  .chips {{ display:flex; flex-wrap:wrap; gap:8px; margin:26px 0 22px; }}
+  .chip {{ font-size:13px; padding:4px 11px; border-radius:999px;
+           border:1px solid var(--line); background:#fff; }}
+  .chip-high {{ border-color:#fecdca; background:#fef3f2; color:#b42318; }}
+  .chip-medium {{ border-color:#fedf89; background:#fffaeb; color:#b54708; }}
+  .chip-low {{ border-color:#b2ddff; background:#eff8ff; color:#175cd3; }}
+  .chip-info {{ color:#475467; }}
+  .meta {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+           gap:10px; margin-bottom:26px; }}
+  .meta div {{ background:#fff; border:1px solid var(--line); border-radius:10px;
+               padding:9px 14px; }}
+  .meta span {{ display:block; color:var(--muted); font-size:12px; }}
+  .meta b {{ font-size:14px; font-weight:600; word-break:break-all; }}
+  .card {{ background:#fff; border:1px solid var(--line); border-left:4px solid var(--line);
+           border-radius:12px; padding:14px 18px; margin-bottom:12px; }}
+  .card.sev-high {{ border-left-color:#b42318; }}
+  .card.sev-medium {{ border-left-color:#b54708; }}
+  .card.sev-low {{ border-left-color:#175cd3; }}
+  .card.sev-info {{ border-left-color:#98a2b3; }}
+  .card h3 {{ margin:0; font-size:15px; font-weight:600; }}
+  .card p {{ margin:6px 0 0; color:#344054; font-size:14px; }}
+  .tag {{ font-size:12px; font-weight:500; padding:1px 8px; border-radius:999px;
+          vertical-align:1px; }}
+  .tag-high {{ background:#fef3f2; color:#b42318; }}
+  .tag-medium {{ background:#fffaeb; color:#b54708; }}
+  .tag-low {{ background:#eff8ff; color:#175cd3; }}
+  .tag-info {{ background:#f8fafc; color:#475467; }}
+  table.kv {{ width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }}
+  table.kv th {{ width:38%; text-align:left; color:var(--muted); font-weight:500;
+                 padding:4px 10px 4px 0; vertical-align:top; }}
+  table.kv td {{ padding:4px 0; border-bottom:1px solid #f2f4f7;
+                 word-break:break-all; font-family:ui-monospace,Menlo,monospace; }}
+  footer {{ margin-top:34px; padding-top:14px; border-top:1px solid var(--line);
+            color:var(--muted); font-size:12px; }}
+  @media print {{ body {{ background:#fff; }} .card {{ break-inside:avoid; }} }}
+</style>
+<div class="wrap">
+  <header>
+    <div class="mark">M</div>
+    <div>
+      <h1>MiniRecon 检查报告</h1>
+      <div class="sub">{_esc(kind)} · v{_esc(payload.get('version', ''))} · {_when(payload.get('time'))}</div>
+    </div>
+  </header>
+  <div class="chips">{chips}<span class="chip">共 {len(findings)} 项</span></div>
+  <div class="meta">
+    <div><span>目标</span><b>{_esc(payload.get('target', ''))}</b></div>
+    <div><span>报告类型</span><b>{_esc(kind)}</b></div>
+    <div><span>生成时间</span><b>{_when(payload.get('time'))}</b></div>
+    {meta_rows}
+  </div>
+  {''.join(cards) or '<div class="card"><h3>没有发现</h3><p>本次检查未命中规则。</p></div>'}
+  <footer>
+    由 MiniRecon v{_esc(payload.get('version', ''))} 生成 · 仅用于你拥有或已获得书面授权的目标。<br>
+    本报告只记录检测结论，不含请求 / 响应原文。
+  </footer>
+</div>
+</html>
+"""
+
+
+def write_html_report(json_path: Path) -> Path:
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    html_path = json_path.with_suffix(".html")
+    html_path.write_text(render_html_report(payload), encoding="utf-8")
+    return html_path
+
+
+def cmd_report(args) -> None:
+    if args.all:
+        targets = sorted(REPORT_DIR.glob("*.json"))
+    elif args.path:
+        targets = [Path(args.path)]
+    else:
+        reports = sorted(REPORT_DIR.glob("*.json"))
+        if not reports:
+            print("reports/ 里还没有报告，先跑一个模块（例如 scan / leak / expose）。", file=sys.stderr)
+            raise SystemExit(1)
+        targets = [reports[-1]]
+    if not targets:
+        print("没有可渲染的报告。", file=sys.stderr)
+        raise SystemExit(1)
+    last = None
+    for json_path in targets:
+        if not json_path.exists():
+            print(f"找不到报告：{json_path}", file=sys.stderr)
+            raise SystemExit(1)
+        last = write_html_report(json_path)
+        _out(f"HTML 报告  {last}")
+    if args.open and last is not None and platform.system() == "Darwin":
+        subprocess.run(["open", str(last)], check=False)
 
 
 # ---------------------------------------------------------------- 资产库：快照 + 变更 diff
@@ -3546,6 +3725,12 @@ def build_parser() -> argparse.ArgumentParser:
     flow.add_argument("--yes", action="store_true", help="跳过交互确认（仍须 --authorized）")
     flow.add_argument("--json", action="store_true", help="stdout 输出 JSON")
     flow.set_defaults(func=cmd_flow)
+
+    report = subparsers.add_parser("report", help="把已有报告渲染成单文件 HTML（可 --open）")
+    report.add_argument("path", nargs="?", default="", help="报告 JSON 路径；省略则用最新一份")
+    report.add_argument("--all", action="store_true", help="渲染 reports/ 下全部报告")
+    report.add_argument("--open", action="store_true", help="生成后用默认浏览器打开")
+    report.set_defaults(func=cmd_report)
 
     return parser
 

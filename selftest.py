@@ -156,6 +156,20 @@ def main() -> int:
             print(f"FAIL shodan-arg: exit {proc.returncode} stderr={proc.stderr[-200:]!r}")
             failed += 1
 
+        # HTML 报告：每个报告都该有一份样式内联、无外链的单文件版本
+        proc = run(["report", "--all"])
+        sample = None
+        for path in sorted((BASE / "reports").glob("*.html")):
+            text = path.read_text(encoding="utf-8")
+            if "<style>" in text and "<link" not in text and "src=" not in text:
+                sample = path
+                break
+        if proc.returncode == 0 and sample is not None:
+            print("PASS report-html: 自包含 HTML 报告已生成")
+        else:
+            print(f"FAIL report-html: exit {proc.returncode} sample={sample}")
+            failed += 1
+
         # ---- 资产库：scan 自动入库 → list 能看到 → diff 给出可读结论 ----
         proc = run(["assets", "list"])
         if proc.returncode == 0 and "127.0.0.1" in proc.stdout:
