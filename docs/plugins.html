@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>插件 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v2.0.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="assess.html"><span class="mtag">assess</span>一次评估</a>
+<a class="mitem active" href="plugins.html"><span class="mtag">plugin</span>插件</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="assess.html"><span class="mtag">assess</span>一次评估</a>
+<a class="mitem" href="plugins.html"><span class="mtag">plugin</span>插件</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>工具箱<span>/</span>插件</div>
+<h1><span class="h1tag">plugin</span>插件</h1>
+<div class="pills"><span class="pill">工具箱</span><span class="pill ok">无需授权</span></div>
+<p class="lead">把「请求 → 匹配 → 出结论」抽成数据：一个 JSON 文件就是一个检查项，放进来就能跑。</p>
+<p>很多检查项只是「GET 这条路径，看状态码和内容」；为每个都写函数既慢又难审。</p><p>插件是纯数据：不执行代码，别人给你一个插件文件，读一遍就知道它会发什么请求。</p>
+
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>插件 id</td><td class="mono">git-exposed</td><td>plugins/*.json 里的 <code>id</code>；<code>plugins</code> 命令列全部。</td><td class="mono">位置参数</td></tr><tr><td>目标</td><td class="mono">http://127.0.0.1:8765/</td><td>URL 或 IP:端口；公网仍过授权闸门。</td><td class="mono">位置参数</td></tr><tr><td>单请求超时（秒）</td><td class="mono">8</td><td>每个请求的上限。</td><td class="mono">--timeout</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>列出插件</h3></div><div class="exb"><div class="fill"><span class="k">插件 id</span><code>（留空看列表）</code></div><div class="fill"><span class="k">目标</span><code>（留空看列表）</code></div><pre class="cmd"><code>python3 minirecon.py plugins</code></pre><p class="expect"><b>预期：</b>输出 id / 级别 / 分组 / 名称，例如 <code>spring-actuator  high  web  Spring Actuator 暴露</code>。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>跑一个插件</h3></div><div class="exb"><div class="fill"><span class="k">插件 id</span><code>spring-actuator</code></div><div class="fill"><span class="k">目标</span><code>http://127.0.0.1:8765/</code></div><pre class="cmd"><code>python3 minirecon.py plugin spring-actuator &quot;http://127.0.0.1:8765/&quot;</code></pre><p class="expect"><b>预期：</b>命中两条：<code>/actuator/env</code> 与 <code>/actuator/heapdump</code> 都返回 200；报告落 reports/。</p></div></section><section class="ex"><div class="exh"><span class="exn">03</span><h3>并进体检</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>http://127.0.0.1:8765/</code></div><pre class="cmd"><code>python3 minirecon.py audit &quot;http://127.0.0.1:8765/&quot; --no-deep --plugins</code></pre><p class="expect"><b>预期：</b>体检结果里追加 <code>group=web</code> 的所有插件命中，summary 标注含几项插件命中。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>字段</b> id / name / group / severity / hint / requests / match；severity 用 high|medium|low|info。</li><li><b>match</b> status、body_regex、header_regex、body_absent；多个条件同时满足才算命中。</li><li><b>证据</b> 命中项会带命中文本（截断 120 字），方便判断是真漏洞还是软 404。</li><li><b>请求失败</b> 单个请求失败记一条 info，不会让整次运行失败。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>软 404：站内任意路径都回 200 时，只写 status 200 的插件会满屏误报；加 body_regex 收紧。</li><li>插件只能做「按路径探测」，不懂登录态、参数和业务流程；这些仍要人工或 flow 模块。</li><li>插件里的正则要自己测：写错的正则只会「不命中」，不会报错。</li><li>别把别人的插件当可信代码跑：虽然只是 JSON，但请求路径能指向任意 URL，先读再放进来。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="leak.html"><span>leak</span>信息泄露</a><a href="audit.html"><span>aud</span>一键体检</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v2.0.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

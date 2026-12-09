@@ -52,7 +52,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "1.4.0"
+VERSION = "2.0.0"
 
 # 内置数据（词表、CVE 规则）与脚本同目录
 _DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -3509,6 +3509,24 @@ def cmd_audit(args) -> None:
     ports = parse_ports(args.ports) if args.ports else None
     result = audit_target(target.url, timeout=args.timeout, ports=ports,
                           deep=not args.no_deep, do_whois=not args.no_whois)
+    if getattr(args, "plugins", False):
+        extra = []
+        for spec in load_plugins().values():
+            if spec.get("group") == "web":
+                extra.extend(plugin_run(spec, target, timeout=args.timeout))
+        if extra:
+            result["findings"] = sorted(
+                list(result["findings"]) + extra,
+                key=lambda item: SEVERITY_ORDER.get(item.get("severity", "info"), 9))
+            counts = {level: len([item for item in result["findings"]
+                                  if item.get("severity") == level])
+                      for level in ("high", "medium", "low", "info")}
+            result["summary"] = (f"高 {counts['high']} · 中 {counts['medium']} · "
+                                 f"低 {counts['low']} · 信息 {counts['info']}；"
+                                 f"自动检出 {len(result['findings'])} 项（含 {len(extra)} 项插件命中）")
+            result["text"] = _audit_text(target, result["info"], result["findings"],
+                                         result.get("plan") or [],
+                                         result.get("clean") or [])
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
@@ -4478,6 +4496,19 @@ def build_parser() -> argparse.ArgumentParser:
     assets_prune.add_argument("--host", default=None)
     assets_prune.set_defaults(func=cmd_assets)
 
+    plugins = subparsers.add_parser("plugins", help="列出可用的 JSON 插件")
+    plugins.add_argument("--json", action="store_true", help="输出 JSON")
+    plugins.set_defaults(func=cmd_plugins)
+
+    plugin = subparsers.add_parser("plugin", help="运行单个插件（plugins/*.json）")
+    plugin.add_argument("plugin_id", help="插件 id，见 `plugins` 输出")
+    plugin.add_argument("target", help="目标 URL / IP:端口")
+    plugin.add_argument("--timeout", type=float, default=8.0, help="单请求超时秒数")
+    plugin.add_argument("--json", action="store_true", help="输出 JSON")
+    plugin.add_argument("-y", "--yes", action="store_true", help="跳过交互确认")
+    plugin.add_argument("--authorized", action="store_true", help="确认目标已获授权")
+    plugin.set_defaults(func=cmd_plugin)
+
     audit = subparsers.add_parser("audit", help="一键体检：信息收集 + 漏洞检测 + 攻击面 / 可复现性")
     audit.add_argument("url", help="目标 URL，如 http://127.0.0.1:8765/")
     audit.add_argument("--timeout", type=float, default=8.0, help="单请求超时秒数（默认 8）")
@@ -4487,6 +4518,7 @@ def build_parser() -> argparse.ArgumentParser:
     audit.add_argument("--authorized", action="store_true", help="声明对公网目标有授权")
     audit.add_argument("--yes", action="store_true", help="跳过交互确认（仍须 --authorized）")
     audit.add_argument("--json", action="store_true", help="stdout 输出 JSON")
+    audit.add_argument("--plugins", action="store_true", help="额外跑 plugins/ 里 group=web 的插件")
     audit.set_defaults(func=cmd_audit)
 
     assess = subparsers.add_parser("assess", help="一次评估：多目标跑一轮，合成一份汇总报告")
@@ -4634,6 +4666,156 @@ def cmd_assess(args) -> None:
     _out("")
     _out(f"汇总报告  {report_path}")
     _out(f"JSON     {path}")
+
+
+# ---------------------------------------------------------------- 插件
+#
+# 插件是「描述」不是「代码」：一个 JSON 文件说清楚请求哪条路径、命中什么就算发现问题。
+# 这样加检查项不用改 Python，也不用信任别人写的可执行代码。
+
+PLUGIN_DIR = BASE_DIR / "plugins"
+_PLUGIN_CACHE: dict = {}
+
+
+def load_plugins(force: bool = False) -> dict:
+    """读 plugins/*.json；坏文件只警告不中断，id 重复时后来的覆盖不了先来的。"""
+    global _PLUGIN_CACHE
+    if _PLUGIN_CACHE and not force:
+        return _PLUGIN_CACHE
+    plugins, errors = {}, []
+    if PLUGIN_DIR.is_dir():
+        for path in sorted(PLUGIN_DIR.glob("*.json")):
+            try:
+                spec = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(spec, dict) or not spec.get("id"):
+                    raise ValueError("缺少 id")
+                if not isinstance(spec.get("requests"), list) or not spec["requests"]:
+                    raise ValueError("缺少 requests")
+                for request in spec["requests"]:
+                    if not isinstance(request, dict) or not request.get("path"):
+                        raise ValueError("requests 里每项都要有 path")
+                spec.setdefault("name", spec["id"])
+                spec.setdefault("severity", "info")
+                spec.setdefault("group", "web")
+                spec["_file"] = path.name
+                if spec["id"] in plugins:
+                    errors.append(f"{path.name}: id「{spec['id']}」重复，忽略")
+                    continue
+                plugins[spec["id"]] = spec
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"{path.name}: {exc}")
+    _PLUGIN_CACHE = plugins
+    for message in errors:
+        warn(f"插件读取失败：{message}")
+    return plugins
+
+
+def _as_list(value) -> list:
+    if value is None:
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def _plugin_matches(spec: dict, response) -> list:
+    """返回命中的证据行；空列表表示不匹配。"""
+    match = spec.get("match") or {}
+    body = response.body or ""
+    headers_text = "\n".join(f"{key}: {value}" for key, value in (response.headers or {}).items())
+
+    statuses = match.get("status")
+    if statuses is not None:
+        wanted = statuses if isinstance(statuses, list) else [statuses]
+        if response.status not in [int(item) for item in wanted]:
+            return []
+
+    def _regex_hit(pattern, text):
+        found = re.search(pattern, text, re.MULTILINE)
+        return found.group(0)[:120] if found else ""
+
+    evidence = []
+    for pattern in _as_list(match.get("body_regex")):
+        hit = _regex_hit(pattern, body)
+        if not hit:
+            return []
+        evidence.append(hit)
+    for pattern in _as_list(match.get("header_regex")):
+        hit = _regex_hit(pattern, headers_text)
+        if not hit:
+            return []
+        evidence.append(hit)
+    for pattern in _as_list(match.get("body_absent")):
+        if re.search(pattern, body, re.MULTILINE):
+            return []
+    if not evidence and statuses is not None:
+        evidence.append(f"HTTP {response.status}")
+    return evidence
+
+
+def plugin_run(spec: dict, target, timeout: float = 8.0) -> list:
+    findings = []
+    for request in spec["requests"]:
+        url = urllib.parse.urljoin(target.url, str(request["path"]))
+        method = str(request.get("method", "GET")).upper()
+        try:
+            response = http_request(url, method=method, timeout=timeout)
+        except Exception as exc:  # noqa: BLE001
+            findings.append({
+                "type": f"plugin-{spec['id']}", "severity": "info",
+                "title": f"插件 {spec['name']}：请求失败",
+                "detail": f"{url} 请求失败：{exc}",
+                "plugin": spec["id"], "path": request["path"], "hint": spec.get("hint", ""),
+            })
+            continue
+        evidence = _plugin_matches(spec, response)
+        if not evidence:
+            continue
+        findings.append({
+            "type": f"plugin-{spec['id']}",
+            "severity": str(spec.get("severity", "info")),
+            "title": spec.get("finding_title") or spec["name"],
+            "detail": (f"{request['path']} → HTTP {response.status}；证据：{evidence[0]}"
+                       if evidence else f"{request['path']} 命中规则"),
+            "plugin": spec["id"], "path": request["path"], "status": response.status,
+            "evidence": evidence, "hint": spec.get("hint", ""),
+            "url": url,
+        })
+    return findings
+
+
+def cmd_plugins(args) -> None:
+    plugins = load_plugins()
+    if args.json:
+        print(json.dumps([{k: v for k, v in spec.items() if not k.startswith("_")}
+                          for spec in plugins.values()], ensure_ascii=False, indent=2))
+        return
+    if not plugins:
+        _out(f"plugins/ 里还没有插件。放一个 .json 进去，用 `plugins` 看列表。")
+        return
+    _out(f"{len(plugins)} 个插件（{PLUGIN_DIR}）")
+    _out(f"  {'id':<22}{'级别':<8}{'分组':<8}名称")
+    for spec in plugins.values():
+        _out(f"  {spec['id']:<22}{spec['severity']:<8}{spec['group']:<8}{spec['name']}")
+
+
+def cmd_plugin(args) -> None:
+    plugins = load_plugins()
+    spec = plugins.get(args.plugin_id)
+    if not spec:
+        raise SystemExit(f"没有这个插件：{args.plugin_id}。用 `plugins` 看可用列表。")
+    target = parse_target(args.target)
+    ensure_scope(target, args.authorized, args.yes, f"插件 {spec['name']}")
+    step(f"插件 {spec['name']} → {target.url}")
+    findings = plugin_run(spec, target, timeout=args.timeout)
+    if args.json:
+        print(json.dumps({"plugin": spec["id"], "target": target.url, "findings": findings},
+                         ensure_ascii=False, indent=2))
+    else:
+        if not findings:
+            _out("没有命中。")
+        for finding in findings:
+            _out(f"  [{finding['severity']:<6}] {finding['title']}")
+            _out(f"           {finding['detail']}")
+    save_report(f"plugin-{spec['id']}", target.url, findings)
 
 
 def main(argv=None) -> int:

@@ -1,0 +1,9 @@
+{
+  "id": "git-exposed",
+  "name": ".git 目录暴露",
+  "group": "web",
+  "severity": "high",
+  "hint": "部署时排除 .git（Nginx: location ~ /\\.git { deny all; }），或直接把 .git 移出站点根目录",
+  "requests": [{"path": "/.git/HEAD", "method": "GET"}],
+  "match": {"status": 200, "body_regex": "^ref: refs/"}
+}

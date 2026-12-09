@@ -1,0 +1,12 @@
+{
+  "id": "spring-actuator",
+  "name": "Spring Actuator 暴露",
+  "group": "web",
+  "severity": "high",
+  "hint": "生产环境关闭 /actuator/env 与 /actuator/heapdump，或用 management.endpoints.web.exposure.include 收紧",
+  "requests": [
+    {"path": "/actuator/env", "method": "GET"},
+    {"path": "/actuator/heapdump", "method": "GET"}
+  ],
+  "match": {"status": 200}
+}

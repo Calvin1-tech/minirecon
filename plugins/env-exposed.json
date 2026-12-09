@@ -1,0 +1,9 @@
+{
+  "id": "env-exposed",
+  "name": ".env 配置文件暴露",
+  "group": "web",
+  "severity": "high",
+  "hint": "把 .env 放到 Web 根目录之外，并在 Web 服务器上禁掉点文件",
+  "requests": [{"path": "/.env", "method": "GET"}],
+  "match": {"status": 200, "body_regex": "^(DB_|APP_KEY|SECRET_KEY|AWS_ACCESS_KEY_ID)="}
+}

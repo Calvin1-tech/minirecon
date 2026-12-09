@@ -14,10 +14,11 @@ python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3,9) else 1)'
   exit 1
 }
 
-mkdir -p "$DST"/{web,lab,reports,docs,cache}
+mkdir -p "$DST"/{web,lab,reports,docs,cache,plugins}
 cp -a "$SRC/minirecon.py" "$SRC/web.py" "$SRC/i18n.py" "$SRC/selftest.py" "$DST/"
 cp -a "$SRC/web/index.html" "$DST/web/"
 cp -a "$SRC/lab/app.py" "$DST/lab/"
+cp -a "$SRC/plugins/." "$DST/plugins/"
 cp -a "$SRC/launcher.sh" "$DST/launcher.sh"
 chmod +x "$DST/launcher.sh"
 cp -a "$SRC/docs/." "$DST/docs/"

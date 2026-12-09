@@ -347,6 +347,18 @@ def main() -> int:
                     print(f"FAIL web-assess: {str(result)[:200]} report={report} served={served}")
                     failed += 1
 
+                # 插件：列表能读出内置插件，命中规则能产出结论
+                listing = run(["plugins"])
+                sample = run(["plugin", "spring-actuator", "127.0.0.1:8765", "--json"])
+                hits = []
+                if sample.returncode == 0:
+                    hits = json.loads(sample.stdout).get("findings") or []
+                if listing.returncode == 0 and "spring-actuator" in listing.stdout and hits:
+                    print(f"PASS plugins: 插件列表可读，spring-actuator 命中 {len(hits)} 条")
+                else:
+                    print(f"FAIL plugins: list={listing.returncode} run={sample.returncode} hits={len(hits)}")
+                    failed += 1
+
                 # 资产总览：控制台仪表盘接口返回 totals / rows / top_ports
                 request = urllib.request.Request(
                     f"http://127.0.0.1:{WEB_PORT}/api/run",

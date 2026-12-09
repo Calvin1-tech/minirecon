@@ -19,7 +19,7 @@ import html
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-VERSION = "v1.4.0"
+VERSION = "v2.0.0"
 GENERATED = "2026-12-09"
 
 GROUPS = ["侦察", "Web 探测", "注入", "工具箱"]
@@ -882,6 +882,49 @@ M(
         "汇总报告不替你做优先级判断：高危多但不可复现的，未必比一个中危的未授权访问更急。",
     ],
     related=["audit", "flow", "map"],
+)
+
+M(
+    slug="plugins", mod="plugins", tag="plugin", name="插件", group="工具箱", auth=False,
+    card="用 JSON 描述检查项：请求哪条路径、命中什么规则。写插件不用改 Python。",
+    cli='python3 minirecon.py plugin git-exposed "http://127.0.0.1:8765/"',
+    lead="把「请求 → 匹配 → 出结论」抽成数据：一个 JSON 文件就是一个检查项，放进来就能跑。",
+    why=[
+        "很多检查项只是「GET 这条路径，看状态码和内容」；为每个都写函数既慢又难审。",
+        "插件是纯数据：不执行代码，别人给你一个插件文件，读一遍就知道它会发什么请求。",
+    ],
+    fields=[
+        F("插件 id", "git-exposed", "plugins/*.json 里的 <code>id</code>；<code>plugins</code> 命令列全部。", "位置参数"),
+        F("目标", "http://127.0.0.1:8765/", "URL 或 IP:端口；公网仍过授权闸门。", "位置参数"),
+        F("单请求超时（秒）", "8", "每个请求的上限。", "--timeout"),
+    ],
+    examples=[
+        EX("列出插件",
+           [("插件 id", "（留空看列表）"), ("目标", "（留空看列表）")],
+           "python3 minirecon.py plugins",
+           "输出 id / 级别 / 分组 / 名称，例如 <code>spring-actuator  high  web  Spring Actuator 暴露</code>。"),
+        EX("跑一个插件",
+           [("插件 id", "spring-actuator"), ("目标", "http://127.0.0.1:8765/")],
+           'python3 minirecon.py plugin spring-actuator "http://127.0.0.1:8765/"',
+           "命中两条：<code>/actuator/env</code> 与 <code>/actuator/heapdump</code> 都返回 200；报告落 reports/。"),
+        EX("并进体检",
+           [("目标", "http://127.0.0.1:8765/")],
+           'python3 minirecon.py audit "http://127.0.0.1:8765/" --no-deep --plugins',
+           "体检结果里追加 <code>group=web</code> 的所有插件命中，summary 标注含几项插件命中。"),
+    ],
+    read=[
+        ("字段", "id / name / group / severity / hint / requests / match；severity 用 high|medium|low|info。"),
+        ("match", "status、body_regex、header_regex、body_absent；多个条件同时满足才算命中。"),
+        ("证据", "命中项会带命中文本（截断 120 字），方便判断是真漏洞还是软 404。"),
+        ("请求失败", "单个请求失败记一条 info，不会让整次运行失败。"),
+    ],
+    pits=[
+        "软 404：站内任意路径都回 200 时，只写 status 200 的插件会满屏误报；加 body_regex 收紧。",
+        "插件只能做「按路径探测」，不懂登录态、参数和业务流程；这些仍要人工或 flow 模块。",
+        "插件里的正则要自己测：写错的正则只会「不命中」，不会报错。",
+        "别把别人的插件当可信代码跑：虽然只是 JSON，但请求路径能指向任意 URL，先读再放进来。",
+    ],
+    related=["dirb", "leak", "audit"],
 )
 
 M(

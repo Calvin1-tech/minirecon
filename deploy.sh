@@ -3,13 +3,14 @@
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"
 DST="$HOME/MiniRecon"
-mkdir -p "$DST/web" "$DST/lab" "$DST/reports"
+mkdir -p "$DST/web" "$DST/lab" "$DST/reports" "$DST/plugins"
 cp -a "$SRC/minirecon.py" "$SRC/web.py" "$SRC/i18n.py" "$SRC/selftest.py" "$DST/"
 cp -a "$SRC/launcher.command" "$DST/MiniRecon.command"
 cp -a "$SRC/launcher.sh" "$SRC/install.sh" "$DST/"
 chmod +x "$DST/MiniRecon.command" "$DST/launcher.sh" "$DST/install.sh"
 cp -a "$SRC/web/index.html" "$DST/web/"
 cp -a "$SRC/lab/app.py" "$DST/lab/"
+cp -a "$SRC/plugins/." "$DST/plugins/" 2>/dev/null || true
 for f in LICENSE AUTHORIZED_USE.md SECURITY.md; do
   if [ -f "$SRC/$f" ]; then cp -a "$SRC/$f" "$DST/$f"; fi
 done
