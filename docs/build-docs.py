@@ -19,7 +19,7 @@ import html
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-VERSION = "v0.8.0"
+VERSION = "v0.9.0"
 GENERATED = "2026-12-09"
 
 GROUPS = ["侦察", "Web 探测", "注入", "工具箱"]
@@ -204,7 +204,7 @@ M(
 
 M(
     slug="sub", mod="subdomain", tag="sub", name="子域名枚举", group="侦察", auth=True,
-    card="47 个常见前缀查 DNS，自动排除泛解析。",
+    card="341 个常见前缀查 DNS，自动排除泛解析。",
     cli="python3 minirecon.py subdomain example.com --authorized --yes",
     lead="用内置 47 个前缀查 DNS，自动排除泛解析；admin / vpn / gitlab / jenkins 这类敏感前缀标低危。",
     why=[
@@ -418,14 +418,14 @@ M(
 
 M(
     slug="dir", mod="dirb", tag="dir", name="目录爆破", group="Web 探测", auth=True,
-    card="60 个常见路径找后台、备份、配置和 .git，带软 404 过滤。",
+    card="348 个常见路径找后台、备份、配置和 .git，带软 404 过滤与并发控制。",
     cli="python3 minirecon.py dirb http://127.0.0.1:8765/",
-    lead="对目标 URL 跑一遍内置的 60 个常见路径，找「页面上没有链接但确实存在」的入口。",
+    lead="对目标 URL 跑一遍内置的 348 个常见路径，找「页面上没有链接但确实存在」的入口。",
     why=[
         "页面上看不到，不等于不存在：<code>/admin</code>、<code>/.git/config</code>、<code>/backup.zip</code> 经常被顺手留在服务器上。",
-        "它先请求一个随机不存在路径当基线，再拿每个词的响应与基线对比；状态相同、长度又接近的，判成「软 404」跳过，避免整页都算命中。",
+        "它先随机请求两个不存在的路径当基线，再拿每个词的响应与基线对比；状态相同、长度接近（容差 max(40B, 页面的 2%)）的，判成「软 404」跳过，避免整页都算命中。",
     ],
-    note="控制台只有「目标 URL / 单请求超时」两个框；命令行可以加 <code>--threads 8</code> 降并发（公网建议）。",
+    note="控制台只有「目标 URL / 单请求超时」两个框；命令行可加 <code>--threads 8</code> 降并发、<code>--wordlist foo.txt</code> 换词表。",
     fields=[
         F("目标 URL", "http://127.0.0.1:8765/", "字典词会拼在这个 URL 后面；有子目录就直接写进 URL（如 <code>/app/</code>）。", "位置参数"),
         F("单请求超时（秒）", "6", "每个词一次请求；公网慢，别小于 3。", "--timeout"),
@@ -434,7 +434,7 @@ M(
         EX("扫本地靶场",
            [("目标 URL", "http://127.0.0.1:8765/"), ("单请求超时", "6")],
            "python3 minirecon.py dirb http://127.0.0.1:8765/",
-           "约 1 秒扫完 60 个词；<b>/admin</b> 命中：HTTP 200、1116 B、<code>medium</code>。"),
+           "默认并发 16，本地靶场几秒扫完 348 个词；<b>/admin</b> 命中：HTTP 200、1116 B、<code>medium</code>。"),
         EX("公网目标降并发",
            [("目标 URL", "https://example.com/"), ("单请求超时", "6")],
            "python3 minirecon.py dirb https://example.com/ --threads 8 --authorized --yes",
@@ -443,11 +443,11 @@ M(
     read=[
         ("200 命中的路径", "medium：页面真实存在；<code>/admin</code>、<code>/backup</code> 这类直接给出入口线索。"),
         ("401 / 403", "info：路径存在但被保护——后面通常有东西。"),
-        ("软 404 排除", "info：随机路径也返回 200 时，按长度差 &lt; 40 判成假阳性并跳过。"),
-        ("没有命中", "info：60 个词没扫到；换更大字典，或先手工看页面源码里的链接。"),
+        ("软 404 排除", "info：随机路径也返回 200 时，按「状态相同 + 长度接近」判成假阳性并跳过。"),
+        ("没有命中", "info：内置 348 个词没扫到；用 <code>--wordlist</code> 换更大字典，或先手工看页面源码里的链接。"),
     ],
     pits=[
-        "内置词表只有 60 个，不递归、不解析页面链接；专业枚举请换 ffuf / dirsearch。",
+        "内置词表 348 个，不递归、不解析页面链接；要全量就看 <code>--wordlist</code> 挂 seclists，或换 ffuf / dirsearch。",
         "软 404 判定是启发式：状态相同且长度接近就当假阳性，动态页面可能误伤。",
         "每次请求都会进目标日志；公网目标需 <code>--authorized</code>（控制台勾授权）。",
     ],

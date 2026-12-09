@@ -27,6 +27,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 ::selection{background:rgba(47,227,161,.25)}
 .app{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}
 
+.stale{
+  margin:14px 26px 0;padding:9px 12px;border-radius:8px;font-size:12.5px;
+  color:#f2d08a;background:rgba(242,181,68,.1);border:1px solid rgba(242,181,68,.3);
+}
 /* ---------- 左栏 ---------- */
 .rail{
   position:sticky;top:0;height:100vh;display:flex;flex-direction:column;
@@ -676,6 +680,14 @@ async function loadState() {
       `<span class="pill">127.0.0.1 only</span>`
     ].join("");
     updateLab(s.lab);
+    if (!("i18n" in s)) {
+      const bar = document.createElement("div");
+      bar.className = "stale";
+      bar.innerHTML = en()
+        ? "The backend is an older build, so switching language only affects this page. Quit and reopen MiniRecon to update."
+        : "后台是旧版本，切换语言只影响界面、结果仍是中文。退出后重新打开 MiniRecon 即可更新。";
+      document.querySelector("main").prepend(bar);
+    }
   } catch (e) { /* 服务刚起时忽略 */ }
 }
 function updateLab(lab) {

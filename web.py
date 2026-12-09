@@ -548,6 +548,7 @@ class Handler(BaseHTTPRequestHandler):
                 "python": sys.version.split()[0],
                 "sqlmap": shutil.which("sqlmap") or "",
                 "lab": lab_status(),
+            "i18n": True,
             })
         if path == "/api/lab":
             return self._json(200, lab_status())

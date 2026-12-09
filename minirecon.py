@@ -50,7 +50,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 BASE_DIR = Path(__file__).resolve().parent
 REPORT_DIR = BASE_DIR / "reports"
 LAB_APP = BASE_DIR / "lab" / "app.py"
@@ -1387,15 +1387,65 @@ def cmd_assets(args) -> None:
 # ---------------------------------------------------------------- Web 探测 / 小工具
 
 DIR_WORDLIST = [
-    "admin", "admin/", "login", "dashboard", "api", "api/v1", "backup", "backup.zip",
-    "backup.sql", "config", "config.php", "config.json", ".env", ".git/HEAD", ".git/config",
-    "robots.txt", "sitemap.xml", "phpinfo.php", "info.php", "server-status", "actuator",
-    "actuator/env", "swagger-ui.html", "swagger.json", "docs", "api-docs", "graphql",
-    "uploads", "upload", "static", "assets", "images", "css", "js", "test", "dev",
-    "staging", "old", "tmp", "temp", "data", "db", "database", "dump.sql", "www.zip",
-    "web.config", ".DS_Store", ".svn/entries", "wp-admin", "wp-login.php", "administrator",
-    "manage", "console", "health", "status", "metrics", "debug", "trace", "logs",
-    "log.txt", "error.log", "access.log",
+    # 后台 / 管理入口
+    "admin", "admin/", "admin/login", "administrator", "manage", "management", "console",
+    "dashboard", "login", "signin", "sign-in", "auth", "sso", "portal", "panel", "cpanel",
+    "wp-admin", "wp-login.php", "user/login", "users", "account", "settings", "system",
+    # 常见框架 / 中间件暴露面
+    "actuator", "actuator/env", "actuator/heapdump", "actuator/mappings", "actuator/health",
+    "swagger-ui.html", "swagger.json", "swagger-ui/", "api-docs", "v2/api-docs",
+    "v3/api-docs", "openapi.json", "graphql", "graphiql", "druid/index.html",
+    "solr/", "jenkins", "jenkins/login", "hudson", "nacos", "eureka", "consul",
+    "prometheus", "grafana", "kibana", "elasticsearch", "_cat/indices",
+    # 配置 / 密钥 / 备份
+    "config", "config.php", "config.json", "config.yml", "config.yaml", "config.js",
+    "configuration.php", "settings.py", "settings.php", ".env", ".env.local", ".env.bak",
+    ".env.production", ".git/HEAD", ".git/config", ".git/index", ".svn/entries",
+    ".hg/", ".DS_Store", "backup", "backup.zip", "backup.tar.gz", "backup.sql", "backup.rar",
+    "db.sql", "dump.sql", "database.sql", "data.sql", "www.zip", "wwwroot.zip",
+    "site.zip", "web.zip", "source.zip", "src.zip", "web.config", "wp-config.php",
+    "composer.json", "package.json", "yarn.lock", "docker-compose.yml", "Dockerfile",
+    # 信息文件
+    "robots.txt", "sitemap.xml", "sitemap_index.xml", "crossdomain.xml", "security.txt",
+    ".well-known/security.txt", "humans.txt", "readme.md", "README.md", "LICENSE",
+    "CHANGELOG.md", "phpinfo.php", "info.php", "test.php", "server-status", "server-info",
+    "status", "health", "healthz", "metrics", "debug", "trace", "logs", "log.txt",
+    "error.log", "access.log", "debug.log", "console.log", "php_error.log",
+    # 上传 / 文件
+    "uploads", "upload", "files", "file", "download", "downloads", "media", "attachments",
+    "tmp", "temp", "cache", "data", "assets", "static", "public", "images", "img", "css", "js",
+    # 常见业务 / 目录
+    "api", "api/v1", "api/v2", "api/v3", "api/health", "api/users", "api/admin", "api/login",
+    "rest", "rpc", "soap", "ws", "websocket", "docs", "doc", "wiki", "help", "support",
+    "test", "tests", "dev", "develop", "staging", "stage", "uat", "pre", "preview", "demo",
+    "old", "new", "bak", "backup_old", "tmp_old", "v1", "v2", "internal", "intranet",
+    "private", "secure", "payment", "pay", "order", "orders", "cart", "checkout",
+    "user", "member", "members", "profile", "search", "query", "report", "reports",
+    "export", "import", "sync", "task", "tasks", "job", "jobs", "cron", "schedule",
+    "mail", "email", "webmail", "smtp", "ftp", "sftp", "ssh", "vpn", "proxy",
+    "monitor", "monitoring", "nagios", "zabbix", "sentry", "jaeger", "zipkin",
+    "k8s", "kubernetes", "rancher", "portainer", "docker", "registry", "harbor",
+    "nexus", "artifactory", "maven", "npm", "pypi", "repo", "repository", "gitlab",
+    "gitea", "gogs", "bitbucket", "svn", "cvs",
+    "app", "application", "web", "webapp", "site", "www", "blog", "news", "shop", "store",
+    "forum", "bbs", "chat", "im", "video", "music", "photo", "gallery", "album",
+    # 补充：常见 CMS / 面板 / 接口
+    "phpmyadmin", "pma", "myadmin", "adminer.php", "adminer", "mysqladmin",
+    "manager/html", "host-manager/html", "jmx-console", "web-console", "console/login",
+    "ueditor", "kindeditor", "fckeditor", "ckeditor", "editor", "uploadify",
+    "wp-content", "wp-includes", "wp-json/wp/v2/users", "wp-cron.php", "xmlrpc.php",
+    "joomla", "administrator/index.php", "drupal", "typo3", "magento", "shopify",
+    "thinkphp", "index.php?s=", "trace.axd", "elmah.axd", "appsettings.json",
+    "web.config.bak", "global.asax", "bin/", "obj/", "App_Data/", "App_Code/",
+    "api/swagger", "api/docs", "api/graphql", "api/internal", "api/debug",
+    "internal/api", "internal/", "private/", "secret", "secrets", "keys", "key.pem",
+    "id_rsa", "id_dsa", ".ssh/", "credentials", "credentials.json", "token", "tokens",
+    "auth/login", "oauth/token", "saml/metadata", "cas/login", "sso/login",
+    "ping", "version", "info", "about", "env", "environment", "properties",
+    "manifest.json", "asset-manifest.json", "service-worker.js", "swagger.yaml",
+    "openapi.yaml", "graphql/schema", "rest/api", "soap?wsdl", "wsdl", "?wsdl",
+    "cgi-bin/", "cgi-bin/test.cgi", "shell.php", "cmd.php", "eval.php", "up.php",
+    "webshell.php", "1.php", "test.jsp", "test.aspx", "test.action", "struts/",
 ]
 
 
@@ -1431,6 +1481,23 @@ def dns_lookup(host: str) -> list:
     return findings
 
 
+def load_wordlist(path: str | None) -> list | None:
+    """从文件读词表（一行一个，# 开头和空行忽略）。"""
+    if not path:
+        return None
+    file = Path(path).expanduser()
+    if not file.is_file():
+        raise SystemExit(f"词表文件不存在：{file}")
+    words = []
+    for line in file.read_text(encoding="utf-8", errors="replace").splitlines():
+        word = line.strip()
+        if word and not word.startswith("#"):
+            words.append(word)
+    if not words:
+        raise SystemExit(f"词表是空的：{file}")
+    return words
+
+
 def dir_bruteforce(base_url: str, timeout: float = 6.0, threads: int = 16,
                    words: list | None = None) -> list:
     base = base_url.rstrip("/") + "/"
@@ -1438,10 +1505,20 @@ def dir_bruteforce(base_url: str, timeout: float = 6.0, threads: int = 16,
     probe = http_request(base, timeout=timeout, allow_redirects=False)
     if not probe.ok:
         raise SystemExit(f"无法访问目标：{base}（{probe.error}）")
-    baseline = http_request(base + "mk-notfound-" + uuid.uuid4().hex[:8],
-                            timeout=timeout, allow_redirects=False)
-    base_status = baseline.status or 0
-    base_len = len(baseline.body)
+    # 软 404 基线：随机路径多采两次，长度容差按页面大小缩放（静态站固定长度噪声大）
+    baselines = []
+    for _ in range(2):
+        r = http_request(base + "mk-notfound-" + uuid.uuid4().hex[:8],
+                         timeout=timeout, allow_redirects=False)
+        baselines.append((r.status or 0, len(r.body)))
+
+    def looks_like_soft_404(status: int, length: int) -> bool:
+        for b_status, b_len in baselines:
+            if status != b_status:
+                continue
+            if abs(length - b_len) <= max(40, int(b_len * 0.02)):
+                return True
+        return False
 
     sensitive = (".git", ".env", "backup", "config", "db", "dump", "admin", "console",
                  "debug", "actuator", "swagger", ".svn", "web.config", "phpinfo")
@@ -1451,7 +1528,7 @@ def dir_bruteforce(base_url: str, timeout: float = 6.0, threads: int = 16,
         status = response.status or 0
         if status not in (200, 204, 206, 301, 302, 303, 307, 308, 401, 403, 405, 500):
             return None
-        if status == base_status and abs(len(response.body) - base_len) < 40:
+        if looks_like_soft_404(status, len(response.body)):
             return None  # 软 404：和随机路径一个样
         return {
             "type": "dir-found",
@@ -1758,11 +1835,57 @@ def net_diag(action: str, host: str) -> tuple[list, str]:
 # ---------------------------------------------------------------- 深度侦察
 
 SUBDOMAIN_WORDS = [
-    "www", "mail", "api", "dev", "test", "staging", "admin", "portal", "blog", "shop",
-    "app", "m", "cdn", "static", "img", "assets", "git", "gitlab", "jenkins", "ci",
-    "vpn", "sso", "auth", "db", "mysql", "redis", "mongo", "grafana", "kibana",
-    "status", "monitor", "metrics", "internal", "intranet", "wiki", "docs", "help",
-    "support", "secure", "payment", "pay", "order", "upload", "download", "files", "ftp",
+    # 基础 / 主站
+    "www", "m", "mobile", "wap", "web", "app", "apps", "api", "api2", "apis", "rest",
+    "static", "cdn", "img", "images", "assets", "media", "video", "download", "dl",
+    # 环境
+    "dev", "develop", "development", "test", "testing", "qa", "uat", "stage", "staging",
+    "pre", "preprod", "prod", "production", "demo", "sandbox", "beta", "alpha", "canary",
+    "old", "new", "v1", "v2", "legacy",
+    # 运维 / 基础设施
+    "jenkins", "ci", "cd", "build", "gitlab", "git", "gitea", "gogs", "bitbucket",
+    "svn", "jira", "confluence", "wiki", "docs", "documentation", "help", "support",
+    "status", "health", "monitor", "monitoring", "metrics", "grafana", "kibana",
+    "prometheus", "nagios", "zabbix", "sentry", "jaeger", "zipkin", "logs", "elk",
+    "kibana4", "elastic", "elasticsearch", "solr", "zookeeper", "consul", "nacos",
+    "eureka", "rabbitmq", "kafka", "redis", "mysql", "mongo", "mongodb", "postgres",
+    "db", "database", "sql", "backup", "bak", "ftp", "sftp", "ssh", "vpn", "proxy",
+    "gateway", "gw", "ns1", "ns2", "dns", "mail", "email", "smtp", "pop", "imap",
+    "webmail", "mx", "ns", "dns1", "dns2",
+    # 认证 / 权限
+    "auth", "sso", "login", "signin", "oauth", "idp", "ldap", "ad", "account", "accounts",
+    "user", "users", "member", "members", "profile", "passport", "secure",
+    # 管理后台
+    "admin", "administrator", "manage", "management", "console", "dashboard", "panel",
+    "cpanel", "portal", "intranet", "internal", "office", "oa", "erp", "crm", "hr",
+    "finance", "pay", "payment", "order", "orders", "shop", "store", "mall",
+    # 业务 / 内容
+    "blog", "news", "press", "forum", "bbs", "chat", "im", "meet", "meeting", "zoom",
+    "video", "live", "stream", "music", "photo", "gallery", "album", "upload", "uploads",
+    "downloads", "files", "file", "share", "drive", "cloud", "pan", "oss", "s3", "bucket",
+    # 容器 / 编排 / 制品
+    "k8s", "kubernetes", "rancher", "portainer", "docker", "registry", "harbor",
+    "nexus", "artifactory", "repo", "repository", "npm", "pypi", "maven",
+    # 其它常见前缀
+    "test1", "test2", "dev1", "dev2", "app1", "app2", "api1", "api2", "web1", "web2",
+    "www2", "www3", "m1", "m2", "mobile2", "stat", "stats", "analytics", "track",
+    "tracking", "log", "report", "reports", "data", "bigdata", "bi", "warehouse",
+    "search", "es", "cache", "session", "sessions", "queue", "task", "tasks", "job",
+    "jobs", "cron", "schedule", "worker", "ws", "wss", "socket", "push", "notify",
+    "sms", "voice", "call", "ivr", "wechat", "wx", "alipay", "unionpay", "pay2",
+    # 补充：云 / 数据 / 边缘
+    "aliyun", "aws", "azure", "gcp", "tencent", "qcloud", "oss-cn", "s3-cn",
+    "edge", "origin", "img1", "img2", "static1", "static2", "cdn1", "cdn2",
+    "assets1", "assets2", "media1", "media2", "video1", "video2",
+    "monitor2", "grafana2", "kibana2", "log1", "log2", "trace", "apm",
+    "sentinel", "istio", "envoy", "kong", "apisix", "traefik", "haproxy", "nginx",
+    "lb", "slb", "elb", "vip", "bastion", "jump", "jumpserver", "teleport",
+    "kube", "k8s2", "helm", "argocd", "flux", "tekton", "spinnaker",
+    "sonar", "sonarqube", "checkmarx", "fortify", "vuln", "sca", "blackduck",
+    "gitea2", "gitlab2", "jenkins2", "build2", "ci2", "cd2", "deploy", "release",
+    "beta2", "demo2", "test3", "dev3", "uat2", "stage2", "pre2", "prod2",
+    "vpn2", "ssl", "cert", "ca", "pki", "ocsp", "crl",
+    "mail2", "smtp2", "mx1", "mx2", "imap2", "pop3", "exchange", "owa",
 ]
 
 SENSITIVE_SUBDOMAINS = {
@@ -2038,7 +2161,8 @@ def banner_grab(host: str, ports: list | None = None, timeout: float = 3.0) -> l
 def cmd_subdomain(args) -> None:
     target = parse_target(args.domain)
     ensure_scope(target, args.authorized, args.yes, "子域名枚举")
-    findings = subdomain_enum(target.host, timeout=args.timeout, threads=args.threads)
+    words = load_wordlist(getattr(args, "wordlist", None))
+    findings = subdomain_enum(target.host, timeout=args.timeout, threads=args.threads, words=words)
     if args.json:
         print(json.dumps({"target": target.host, "findings": findings}, ensure_ascii=False, indent=2))
     else:
@@ -2436,11 +2560,12 @@ def cmd_fingerprint(args) -> None:
 def cmd_dirb(args) -> None:
     target = parse_target(args.url)
     ensure_scope(target, args.authorized, args.yes, "目录探测")
-    findings = dir_bruteforce(target.url, timeout=args.timeout, threads=args.threads)
+    words = load_wordlist(getattr(args, "wordlist", None))
+    findings = dir_bruteforce(target.url, timeout=args.timeout, threads=args.threads, words=words)
     if args.json:
         print(json.dumps({"target": target.url, "findings": findings}, ensure_ascii=False, indent=2))
     else:
-        _out(f"发现 {len(findings)} 条路径：")
+        _out(f"发现 {len(findings)} 条路径（词表 {len(words or DIR_WORDLIST)} 条 · 并发 {args.threads}）：")
         for finding in findings:
             _out(f"  [{finding['severity']:<6}] {finding['title']:<24} {finding['detail']}")
     save_report("dirb", target.url, findings)
@@ -3594,6 +3719,7 @@ def build_parser() -> argparse.ArgumentParser:
     dirb.add_argument("url", help="目标 URL")
     dirb.add_argument("--timeout", type=float, default=6.0)
     dirb.add_argument("--threads", type=int, default=16)
+    dirb.add_argument("--wordlist", help="自定义词表文件（一行一个，# 开头忽略）")
     dirb.add_argument("--authorized", action="store_true")
     dirb.add_argument("--yes", action="store_true")
     dirb.add_argument("--json", action="store_true")
@@ -3650,6 +3776,7 @@ def build_parser() -> argparse.ArgumentParser:
     subdomain.add_argument("domain", help="根域名，如 example.com")
     subdomain.add_argument("--timeout", type=float, default=2.0, help="单次解析超时秒数")
     subdomain.add_argument("--threads", type=int, default=16)
+    subdomain.add_argument("--wordlist", help="自定义子域词表文件（一行一个）")
     subdomain.add_argument("--authorized", action="store_true", help="声明对公网目标有授权")
     subdomain.add_argument("--yes", action="store_true", help="跳过交互确认（仍须 --authorized）")
     subdomain.add_argument("--json", action="store_true", help="stdout 输出 JSON")

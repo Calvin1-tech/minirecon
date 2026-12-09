@@ -9,7 +9,7 @@
 <body>
 <header class="top">
   <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
-  <span class="ver">v0.8.0 · 授权测试控制台</span>
+  <span class="ver">v0.9.0 · 授权测试控制台</span>
   <nav class="links">
     <a href="index.html">总览</a>
     <a href="workflow.html">自检流程</a>
@@ -77,22 +77,22 @@
 <div class="crumb"><a href="index.html">模块手册</a><span>/</span>Web 探测<span>/</span>目录爆破</div>
 <h1><span class="h1tag">dir</span>目录爆破</h1>
 <div class="pills"><span class="pill">Web 探测</span><span class="pill ok">本地免授权</span><span class="pill warn">公网需授权</span></div>
-<p class="lead">对目标 URL 跑一遍内置的 60 个常见路径，找「页面上没有链接但确实存在」的入口。</p>
-<p>页面上看不到，不等于不存在：<code>/admin</code>、<code>/.git/config</code>、<code>/backup.zip</code> 经常被顺手留在服务器上。</p><p>它先请求一个随机不存在路径当基线，再拿每个词的响应与基线对比；状态相同、长度又接近的，判成「软 404」跳过，避免整页都算命中。</p>
-<div class="note">控制台只有「目标 URL / 单请求超时」两个框；命令行可以加 <code>--threads 8</code> 降并发（公网建议）。</div>
+<p class="lead">对目标 URL 跑一遍内置的 348 个常见路径，找「页面上没有链接但确实存在」的入口。</p>
+<p>页面上看不到，不等于不存在：<code>/admin</code>、<code>/.git/config</code>、<code>/backup.zip</code> 经常被顺手留在服务器上。</p><p>它先随机请求两个不存在的路径当基线，再拿每个词的响应与基线对比；状态相同、长度接近（容差 max(40B, 页面的 2%)）的，判成「软 404」跳过，避免整页都算命中。</p>
+<div class="note">控制台只有「目标 URL / 单请求超时」两个框；命令行可加 <code>--threads 8</code> 降并发、<code>--wordlist foo.txt</code> 换词表。</div>
 <h2>字段怎么填</h2>
 <div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>目标 URL</td><td class="mono">http://127.0.0.1:8765/</td><td>字典词会拼在这个 URL 后面；有子目录就直接写进 URL（如 <code>/app/</code>）。</td><td class="mono">位置参数</td></tr><tr><td>单请求超时（秒）</td><td class="mono">6</td><td>每个词一次请求；公网慢，别小于 3。</td><td class="mono">--timeout</td></tr></tbody></table></div>
 <h2>照这个填</h2>
-<section class="ex"><div class="exh"><span class="exn">01</span><h3>扫本地靶场</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>http://127.0.0.1:8765/</code></div><div class="fill"><span class="k">单请求超时</span><code>6</code></div><pre class="cmd"><code>python3 minirecon.py dirb http://127.0.0.1:8765/</code></pre><p class="expect"><b>预期：</b>约 1 秒扫完 60 个词；<b>/admin</b> 命中：HTTP 200、1116 B、<code>medium</code>。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>公网目标降并发</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>https://example.com/</code></div><div class="fill"><span class="k">单请求超时</span><code>6</code></div><pre class="cmd"><code>python3 minirecon.py dirb https://example.com/ --threads 8 --authorized --yes</code></pre><p class="expect"><b>预期：</b>公网必须 <code>--authorized</code>（控制台勾授权）；扫得慢是正常的，别把并发拉满。</p></div></section>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>扫本地靶场</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>http://127.0.0.1:8765/</code></div><div class="fill"><span class="k">单请求超时</span><code>6</code></div><pre class="cmd"><code>python3 minirecon.py dirb http://127.0.0.1:8765/</code></pre><p class="expect"><b>预期：</b>默认并发 16，本地靶场几秒扫完 348 个词；<b>/admin</b> 命中：HTTP 200、1116 B、<code>medium</code>。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>公网目标降并发</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>https://example.com/</code></div><div class="fill"><span class="k">单请求超时</span><code>6</code></div><pre class="cmd"><code>python3 minirecon.py dirb https://example.com/ --threads 8 --authorized --yes</code></pre><p class="expect"><b>预期：</b>公网必须 <code>--authorized</code>（控制台勾授权）；扫得慢是正常的，别把并发拉满。</p></div></section>
 <h2>结果怎么看</h2>
-<ul class="reads"><li><b>200 命中的路径</b> medium：页面真实存在；<code>/admin</code>、<code>/backup</code> 这类直接给出入口线索。</li><li><b>401 / 403</b> info：路径存在但被保护——后面通常有东西。</li><li><b>软 404 排除</b> info：随机路径也返回 200 时，按长度差 &lt; 40 判成假阳性并跳过。</li><li><b>没有命中</b> info：60 个词没扫到；换更大字典，或先手工看页面源码里的链接。</li></ul>
+<ul class="reads"><li><b>200 命中的路径</b> medium：页面真实存在；<code>/admin</code>、<code>/backup</code> 这类直接给出入口线索。</li><li><b>401 / 403</b> info：路径存在但被保护——后面通常有东西。</li><li><b>软 404 排除</b> info：随机路径也返回 200 时，按「状态相同 + 长度接近」判成假阳性并跳过。</li><li><b>没有命中</b> info：内置 348 个词没扫到；用 <code>--wordlist</code> 换更大字典，或先手工看页面源码里的链接。</li></ul>
 <h2>常见坑</h2>
-<ul class="pits"><li>内置词表只有 60 个，不递归、不解析页面链接；专业枚举请换 ffuf / dirsearch。</li><li>软 404 判定是启发式：状态相同且长度接近就当假阳性，动态页面可能误伤。</li><li>每次请求都会进目标日志；公网目标需 <code>--authorized</code>（控制台勾授权）。</li></ul>
+<ul class="pits"><li>内置词表 348 个，不递归、不解析页面链接；要全量就看 <code>--wordlist</code> 挂 seclists，或换 ffuf / dirsearch。</li><li>软 404 判定是启发式：状态相同且长度接近就当假阳性，动态页面可能误伤。</li><li>每次请求都会进目标日志；公网目标需 <code>--authorized</code>（控制台勾授权）。</li></ul>
 <h2>相关模块</h2>
 <div class="rel"><a href="leak.html"><span>leak</span>信息泄露</a><a href="inj.html"><span>inj</span>SQL 注入</a></div>
 
     </main>
-    <footer class="foot">MiniRecon v0.8.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+    <footer class="foot">MiniRecon v0.9.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
   </div>
 </div>
 <script src="assets/docs.js"></script>
