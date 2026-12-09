@@ -453,12 +453,12 @@ def main() -> int:
 
     init_db(force=args.reset or args.reset_only)
     if args.reset_only:
-        print(f"靶场数据库已重置：{DB_PATH}")
+        print(f"靶场数据库已重置：{DB_PATH}", flush=True)
         return 0
 
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    print(f"靶场已启动：http://127.0.0.1:{args.port}")
-    print("Ctrl+C 停止")
+    print(f"靶场已启动：http://127.0.0.1:{args.port}", flush=True)
+    print("Ctrl+C 停止", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
