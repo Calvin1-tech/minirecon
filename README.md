@@ -34,6 +34,10 @@
   <img src="web/preview-expose.png" width="49%" alt="资产库变更对比">
 </p>
 
+<p align="center">
+  <img src="web/preview-report.png" width="86%" alt="单文件 HTML 报告">
+</p>
+
 ## 它是什么
 
 不是发行版，不换内核，也不打包一整套 Kali 工具。它是一个**零依赖的 Python 工具层**：命令行和本地 Web 控制台共用同一批检测函数，底层继续用系统 TCP/HTTP 能力和上游 sqlmap。
