@@ -26,13 +26,14 @@ for f in LICENSE AUTHORIZED_USE.md SECURITY.md README.md CHANGELOG.md; do
 done
 [ -f "$SRC/lab/lab.db" ] && cp -a "$SRC/lab/lab.db" "$DST/lab/" || true
 
-BIN=""
-for d in "$HOME/.local/bin" /usr/local/bin; do
-  if [ -d "$d" ] && [ -w "$d" ]; then BIN="$d"; break; fi
-done
-if [ -z "$BIN" ]; then
-  mkdir -p "$HOME/.local/bin"
-  BIN="$HOME/.local/bin"
+# 命令入口优先放用户目录（不需要 sudo），实在不行才落到 /usr/local/bin
+BIN="$HOME/.local/bin"
+if ! mkdir -p "$BIN" 2>/dev/null || [ ! -w "$BIN" ]; then
+  BIN="/usr/local/bin"
+  if [ ! -w "$BIN" ]; then
+    echo "找不到可写的 bin 目录：$HOME/.local/bin 和 /usr/local/bin 都不可写"
+    exit 1
+  fi
 fi
 ln -sf "$DST/launcher.sh" "$BIN/minirecon"
 
