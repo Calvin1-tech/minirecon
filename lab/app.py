@@ -307,7 +307,7 @@ class Handler(BaseHTTPRequestHandler):
                 "<p>商务联系：partner@example.com</p>"
                 "<div hidden>内网数据库：10.0.12.34:3306</div>"
                 "<!-- TODO 上线前处理：测试口令 password=Lab@123 -->"
-                "<!-- 临时 AWS key：AKIAIOSFODNN7EXAMPLE，记得轮换 -->"
+                "<!-- 临时 AWS key：AKIA7Q4ZX9PLM2NQRT8B，记得轮换 -->"
                 "<p><a href='/'>返回</a></p>"
             ))
 

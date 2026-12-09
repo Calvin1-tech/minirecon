@@ -9,7 +9,7 @@
 <body>
 <header class="top">
   <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
-  <span class="ver">v0.9.0 · 授权测试控制台</span>
+  <span class="ver">v0.10.0 · 授权测试控制台</span>
   <nav class="links">
     <a href="index.html">总览</a>
     <a href="workflow.html">自检流程</a>
@@ -78,7 +78,7 @@
 <h1><span class="h1tag">inj</span>SQL 注入</h1>
 <div class="pills"><span class="pill">注入</span><span class="pill ok">本地免授权</span><span class="pill warn">公网需授权</span></div>
 <p class="lead">加一个单引号看报错，再做布尔对比，判断参数是不是被拼进了 SQL。</p>
-<p>它是最快的「有没有注入」判定：报错型看 500 + SQL 错误原文，布尔型看真/假条件下的响应差异。</p><p>内置引擎不做时间盲注、联合查询、堆叠语句，只确认存在；真正的取数交给 sqlmap 模块。</p>
+<p>它是最快的「有没有注入」判定：报错型看 500 + SQL 错误原文，布尔型看真/假条件下的响应差异。</p><p>命中后会自动做**时间盲注二次确认**（MySQL / PostgreSQL / MSSQL 的 SLEEP / WAITFOR 各打两次），两次都真被拖住才把置信度提成 high。</p><p>内置引擎不做联合查询、堆叠语句、取数；真正的数据提取交给 sqlmap 模块。</p>
 
 <h2>字段怎么填</h2>
 <div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>目标 URL</td><td class="mono">http://127.0.0.1:8765/search?q=apple</td><td>带参数的 URL；没参数就只测页面表单。</td><td class="mono">位置参数</td></tr><tr><td>超时（秒）</td><td class="mono">8</td><td>内网 3 秒。</td><td class="mono">--timeout</td></tr><tr><td>不测页面表单</td><td class="mono">不勾选 = 连表单一起测</td><td>勾上只测 URL 参数；表单提交有副作用（下单、发信）时建议勾上。</td><td class="mono">--no-forms</td></tr></tbody></table></div>
@@ -92,7 +92,7 @@
 <div class="rel"><a href="sqlmap-tutorial.html"><span>map</span>sqlmap</a><a href="dir.html"><span>dir</span>目录爆破</a><a href="leak.html"><span>leak</span>信息泄露</a></div>
 
     </main>
-    <footer class="foot">MiniRecon v0.9.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+    <footer class="foot">MiniRecon v0.10.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
   </div>
 </div>
 <script src="assets/docs.js"></script>

@@ -22,7 +22,9 @@ from __future__ import annotations
 import argparse
 import base64
 import concurrent.futures
+import contextlib
 import http.cookiejar
+import io
 import threading
 import difflib
 import hashlib
@@ -50,7 +52,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "0.9.0"
+VERSION = "0.10.0"
 BASE_DIR = Path(__file__).resolve().parent
 REPORT_DIR = BASE_DIR / "reports"
 LAB_APP = BASE_DIR / "lab" / "app.py"
@@ -237,6 +239,10 @@ _OPENER_NO_REDIRECT = urllib.request.build_opener(
 )
 
 
+_HTTP_HEADERS: dict = {}
+_HTTP_COOKIE: str = ""
+
+
 def http_request(
     url: str,
     method: str = "GET",
@@ -254,8 +260,10 @@ def http_request(
         headers.update(session)
     if extra_headers:
         headers.update(extra_headers)
-    if cookie:
-        headers["Cookie"] = cookie
+    if _HTTP_HEADERS:
+        headers.update(_HTTP_HEADERS)
+    if cookie or _HTTP_COOKIE:
+        headers["Cookie"] = cookie or _HTTP_COOKIE
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
     opener = _OPENER if allow_redirects else _OPENER_NO_REDIRECT
     started = time.time()
@@ -524,6 +532,34 @@ def _payloads(value: str, numeric: bool) -> dict:
     }
 
 
+SLEEP_PAYLOADS = [
+    ("MySQL", "{v}' AND SLEEP({n})-- -"),
+    ("PostgreSQL", "{v}' AND pg_sleep({n})-- -"),
+    ("MSSQL", "{v}';WAITFOR DELAY '0:0:{n}'-- -"),
+]
+
+
+def _time_based_confirm(get_response, base_value: str, timeout: float) -> tuple[bool, str]:
+    """用 SLEEP 类 payload 二次确认：响应真的被拖住了才算。"""
+    worked, notes = False, []
+    sleep_for = 2
+    for name, template in SLEEP_PAYLOADS:
+        payload = template.format(v=base_value, n=sleep_for)
+        started = time.time()
+        response = get_response(payload)
+        elapsed = time.time() - started
+        if response.ok and elapsed >= sleep_for * 0.8:
+            # 再打一次，排除偶发网络抖动
+            started = time.time()
+            second = get_response(payload)
+            elapsed2 = time.time() - started
+            if second.ok and elapsed2 >= sleep_for * 0.8:
+                notes.append(f"{name} SLEEP({sleep_for}) 两次分别耗时 {elapsed:.1f}s / {elapsed2:.1f}s")
+                worked = True
+                break
+    return worked, "；".join(notes)
+
+
 def with_param(url: str, name: str, value: str) -> str:
     parts = urllib.parse.urlsplit(url)
     query = urllib.parse.parse_qs(parts.query, keep_blank_values=True)
@@ -534,7 +570,7 @@ def with_param(url: str, name: str, value: str) -> str:
 
 
 def run_sqli_checks(get_response, base_value: str, findings: list,
-                    target: str, param: str, location: str) -> None:
+                    target: str, param: str, location: str, timeout: float = 8.0) -> None:
     """对一个参数做 error-based + boolean-based 检测。"""
     baseline = get_response(base_value)
     if not baseline.ok:
@@ -558,7 +594,13 @@ def run_sqli_checks(get_response, base_value: str, findings: list,
                 "evidence": f"{signature}（HTTP {response.status}）",
                 "detail": f"{location} 参数 {param}：{signature}",
             })
-            ok(f"命中 error-based：{param} → {signature}")
+            confirmed, note = _time_based_confirm(get_response, base_value, timeout)
+            finding = findings[-1]
+            if confirmed:
+                finding["confidence"] = "high"
+                finding["evidence"] += f"；时间盲注二次确认：{note}"
+                finding["detail"] += "（时间盲注已确认）"
+            ok(f"命中 error-based：{param} → {signature}" + ("（时间盲注确认）" if confirmed else ""))
             return
 
     # 2) 布尔型：真条件返回多、假条件返回少
@@ -591,7 +633,14 @@ def run_sqli_checks(get_response, base_value: str, findings: list,
                 ),
                 "detail": f"{location} 参数 {param}：真/假条件响应差异 {ratio:.0%}",
             })
-            ok(f"命中 boolean-based：{param}（响应差异 {ratio:.0%}）")
+            confirmed, note = _time_based_confirm(get_response, base_value, timeout)
+            if confirmed:
+                findings[-1]["confidence"] = "high"
+                findings[-1]["severity"] = "high"
+                findings[-1]["evidence"] += f"；时间盲注二次确认：{note}"
+                findings[-1]["detail"] += "（时间盲注已确认）"
+            ok(f"命中 boolean-based：{param}（响应差异 {ratio:.0%}）"
+               + ("，时间盲注确认" if confirmed else ""))
             return
 
 
@@ -683,7 +732,7 @@ def test_form(form: dict, timeout: float, findings: list) -> None:
             return submit_form(form, data, timeout)
 
         run_sqli_checks(get_response, value, findings,
-                        form["action_url"], name, form["method"].upper())
+                        form["action_url"], name, form["method"].upper(), timeout)
 
 
 def sqli_scan(url: str, timeout: float = 8.0, include_forms: bool = True) -> list:
@@ -702,7 +751,7 @@ def sqli_scan(url: str, timeout: float = 8.0, include_forms: bool = True) -> lis
             def get_response(payload, _name=name):
                 return http_request(with_param(url, _name, payload), timeout=timeout)
 
-            run_sqli_checks(get_response, value, findings, url, name, "GET")
+            run_sqli_checks(get_response, value, findings, url, name, "GET", timeout)
     else:
         info("URL 没有查询参数，接下来从页面里找表单")
 
@@ -833,6 +882,9 @@ def cmd_lab(args) -> None:
 
 # ---------------------------------------------------------------- 报告
 
+_REPORT_LOG: list = []  # 批量模式下记录本轮生成的报告路径
+
+
 def save_report(kind: str, target: str, findings: list, meta: dict | None = None) -> str:
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -877,6 +929,7 @@ def save_report(kind: str, target: str, findings: list, meta: dict | None = None
         write_html_report(json_path)
     except Exception as exc:  # 报告渲染失败不该让检测结果丢失
         print(f"[warn] HTML 报告渲染失败：{exc}", file=sys.stderr)
+    _REPORT_LOG.append(str(json_path))
     return str(json_path)
 
 
@@ -929,6 +982,38 @@ def _when(value) -> str:
     return _esc(str(value or "").replace("T", " "))
 
 
+_FIX_RULES = [
+    ("sqli", "参数化查询 / 预编译语句，不要拼 SQL 字符串", "sqli"),
+    ("xss", "输出编码 + CSP；属性上下文还要闭合引号或事件属性", "xss"),
+    ("leak", "密钥移到环境变量或密钥管理，清掉页面注释里的口令", "leak"),
+    ("dir-found", "删掉备份 / 调试入口，或加鉴权与访问控制", "dirb"),
+    ("tls", "升级到 TLS 1.2+，禁用弱套件与老协议", "tlsconf"),
+    ("cors", "Origin 白名单，不要回显任意来源", "cors"),
+    ("open-port", "关掉不需要的端口，防火墙只放行必要来源", "scan"),
+    ("missing-headers", "补 CSP / X-Frame-Options / X-Content-Type-Options", "head"),
+    ("subdomain", "下线不用的子域；内部系统加访问控制", "subdomain"),
+    ("banner", "隐藏版本号 / 关闭 banner", "banner"),
+    ("redirect", "跳转目标做白名单，不接收外部地址", "redirect"),
+]
+
+
+def _fix_hints(findings: list, target: str) -> list:
+    """按发现类型汇总修复建议与复现命令（同一条只出一次）。"""
+    kind = "batch" if target.endswith(" 个目标") else ""
+    hints, seen = [], set()
+    for finding in findings:
+        ftype = str(finding.get("type") or "")
+        for prefix, fix, cmd in _FIX_RULES:
+            if ftype.startswith(prefix):
+                if prefix in seen:
+                    break
+                seen.add(prefix)
+                shown = "<目标>" if kind else target
+                hints.append((ftype, fix, f"python3 minirecon.py {cmd} {shown}"))
+                break
+    return hints
+
+
 def render_html_report(payload: dict, lang: str | None = None) -> str:
     lang = (lang or LANG) if (lang or LANG) in _I18N else "zh"
     t = _I18N[lang]
@@ -968,10 +1053,24 @@ def render_html_report(payload: dict, lang: str | None = None) -> str:
         )
 
     kind = payload.get("kind", "report")
+    target = str(payload.get("target") or "")
+    hints = _fix_hints(findings, target)
+    if hints:
+        rows = "".join(
+            f"<tr><td>{_esc(fix)}</td><td><code>{_esc(cmd)}</code></td></tr>"
+            for _type, fix, cmd in hints
+        )
+        fix_section = (
+            '<section class="fixes"><h2>修复清单</h2>'
+            '<table class="fix"><tr><th>怎么修</th><th>复现</th></tr>'
+            + rows + "</table></section>"
+        )
+    else:
+        fix_section = ""
     meta = payload.get("meta") or {}
     meta_rows = "".join(
-        f"<div><span>{_esc(key)}</span><b>{_esc(value)}</b></div>"
-        for key, value in meta.items() if isinstance(value, (str, int, float))
+        f"<div><span>{_esc(key)}</span><b>{_esc(' / '.join(map(str, value)) if isinstance(value, list) else value)}</b></div>"
+        for key, value in meta.items() if isinstance(value, (str, int, float, list))
     )
     return f"""<!doctype html>
 <html lang="zh-CN">
@@ -1022,6 +1121,15 @@ def render_html_report(payload: dict, lang: str | None = None) -> str:
                  padding:4px 10px 4px 0; vertical-align:top; }}
   table.kv td {{ padding:4px 0; border-bottom:1px solid #f2f4f7;
                  word-break:break-all; font-family:ui-monospace,Menlo,monospace; }}
+  .fixes {{ margin-top:26px; }}
+  .fixes h2 {{ font-size:15px; margin:0 0 10px; }}
+  table.fix {{ width:100%; border-collapse:collapse; font-size:13.5px; background:#fff;
+               border:1px solid var(--line); border-radius:10px; overflow:hidden; }}
+  table.fix th {{ text-align:left; color:var(--muted); font-weight:500; padding:8px 14px;
+                  background:#f9fafb; border-bottom:1px solid var(--line); }}
+  table.fix td {{ padding:8px 14px; border-bottom:1px solid #f2f4f7; vertical-align:top; }}
+  table.fix code {{ font-family:ui-monospace,Menlo,monospace; font-size:12.5px;
+                    word-break:break-all; }}
   footer {{ margin-top:34px; padding-top:14px; border-top:1px solid var(--line);
             color:var(--muted); font-size:12px; }}
   @media print {{ body {{ background:#fff; }} .card {{ break-inside:avoid; }} }}
@@ -1042,6 +1150,7 @@ def render_html_report(payload: dict, lang: str | None = None) -> str:
     {meta_rows}
   </div>
   {''.join(cards) or f'<div class="card"><h3>{t["none"]}</h3><p>{t["none_detail"]}</p></div>'}
+  {fix_section}
   <footer>
     {t["byline"].format(v=_esc(payload.get('version', '')))}<br>
     {t["note"]}
@@ -1295,6 +1404,55 @@ def assets_diff(host: str, source: str | None = None) -> dict:
         conn.close()
 
 
+def assets_search(keyword: str, limit: int = 30) -> list:
+    """跨目标搜索观测（端口、服务、banner、title…），取每个目标的最新快照。"""
+    keyword = (keyword or "").strip()
+    if not keyword:
+        return []
+    like = f"%{keyword}%"
+    conn = assets_conn()
+    try:
+        rows = conn.execute(
+            """SELECT h.host, o.kind, o.key, o.value, MAX(s.created_at) AS created_at
+               FROM observations o
+               JOIN snapshots s ON s.id = o.snapshot_id
+               JOIN hosts h ON h.host = s.host
+               WHERE o.key LIKE ? OR o.value LIKE ? OR o.kind LIKE ?
+               GROUP BY h.host, o.kind, o.key
+               ORDER BY MAX(s.id) DESC LIMIT ?""",
+            (like, like, like, limit),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+def assets_trend(host: str, limit: int = 8) -> list:
+    """最近若干张快照的逐次变化：返回 [{at, source, added, removed, changed}]。"""
+    host = _clean_host(host)
+    conn = assets_conn()
+    try:
+        rows = conn.execute(
+            """SELECT id, source, created_at FROM snapshots WHERE host = ?
+               ORDER BY id DESC LIMIT ?""", (host, limit),
+        ).fetchall()
+        rows = list(reversed(rows))
+        trend, previous = [], None
+        for row in rows:
+            current = _assets_load(conn, row["id"])
+            if previous is not None:
+                added = len(set(current) - set(previous))
+                removed = len(set(previous) - set(current))
+                changed = sum(1 for key in set(current) & set(previous)
+                              if current[key] != previous[key])
+                trend.append({"at": row["created_at"], "source": row["source"],
+                              "added": added, "removed": removed, "changed": changed})
+            previous = current
+        return trend
+    finally:
+        conn.close()
+
+
 def assets_prune(keep: int = 20, host: str | None = None) -> int:
     """每个目标只保留最近 keep 张快照，返回删除张数。"""
     conn = assets_conn()
@@ -1341,6 +1499,27 @@ def cmd_assets(args) -> None:
         _out(f"{'目标':<30}{'快照':>4}  {'最近观测':>6}  {'最后活动'}")
         for row in rows:
             _out(f"{row['host']:<30}{row['snapshots']:>4}  {row['latest']:>6}  {row['last_seen']}")
+        return
+
+    if action == "search":
+        rows = assets_search(args.keyword, getattr(args, "limit", 30))
+        if not rows:
+            _out(f"没有匹配「{args.keyword}」的观测。")
+            return
+        _out(f"{'目标':<28}{'类型':<8}{'键':<18}{'值'}")
+        for row in rows:
+            _out(f"{row['host']:<28}{row['kind']:<8}{row['key']:<18}{row['value'][:70]}")
+        return
+
+    if action == "trend":
+        rows = assets_trend(args.host, getattr(args, "limit", 8))
+        if not rows:
+            warn(f"{args.host} 的快照还不够比趋势（至少两张）。")
+            return
+        _out(f"资产趋势  {args.host}（最近 {len(rows)} 次变化）")
+        _out(f"  {'时间':<21}{'来源':<8}{'新增':>4}{'消失':>5}{'变化':>5}")
+        for row in rows:
+            _out(f"  {row['at']:<21}{row['source']:<8}{row['added']:>4}{row['removed']:>5}{row['changed']:>5}")
         return
 
     if action == "show":
@@ -1498,6 +1677,87 @@ def load_wordlist(path: str | None) -> list | None:
     return words
 
 
+BATCH_MODULES = {
+    "scan": "target", "head": "url", "dirb": "url", "leak": "url",
+    "tlsconf": "host", "expose": "host", "xss": "url", "cors": "url",
+}
+
+
+def load_targets(path: str) -> list:
+    """读批量目标文件：一行一个，忽略空行和 # 注释。"""
+    file = Path(path).expanduser()
+    if not file.is_file():
+        raise SystemExit(f"目标文件不存在：{file}")
+    targets = []
+    for line in file.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            targets.append(line)
+    if not targets:
+        raise SystemExit(f"目标文件是空的：{file}")
+    return targets
+
+
+def run_batch(args, attr: str, func, kind: str) -> None:
+    """对目标文件里的每个目标跑同一条命令，最后合成一份汇总报告。"""
+    targets = load_targets(args.targets)
+    _out(f"批量{kind}：{len(targets)} 个目标（词表/并发按各模块默认）")
+    rows, all_findings, failed = [], [], []
+    for index, target in enumerate(targets, 1):
+        sub = argparse.Namespace(**vars(args))
+        setattr(sub, attr, target)
+        sub.targets = None
+        setattr(sub, "json", False)
+        before = len(_REPORT_LOG)
+        buffer = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buffer), contextlib.redirect_stderr(buffer):
+                func(sub)
+        except SystemExit as exc:
+            failed.append((target, str(exc)))
+            _out(f"  [{index}/{len(targets)}] {target:<34} 跳过：{exc}")
+            continue
+        except Exception as exc:  # 单个目标失败不该中断整批
+            failed.append((target, f"{type(exc).__name__}: {exc}"))
+            _out(f"  [{index}/{len(targets)}] {target:<34} 失败：{type(exc).__name__}")
+            continue
+        findings = []
+        for path in _REPORT_LOG[before:]:
+            try:
+                payload = json.loads(Path(path).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if payload.get("kind", "").endswith("-batch"):
+                continue
+            for finding in payload.get("findings") or []:
+                item = dict(finding)
+                item["target"] = target
+                findings.append(item)
+        all_findings.extend(findings)
+        counts = {sev: sum(1 for f in findings if f.get("severity") == sev)
+                  for sev in ("high", "medium", "low")}
+        rows.append((target, len(findings), counts))
+        _out(f"  [{index}/{len(targets)}] {target:<34} {len(findings):>2} 条"
+             + ("  高危 %d" % counts["high"] if counts["high"] else ""))
+
+    if args.json:
+        print(json.dumps({"targets": targets, "findings": all_findings,
+                          "failed": [{"target": t, "error": e} for t, e in failed]},
+                         ensure_ascii=False, indent=2))
+    else:
+        _out("")
+        _out(f"{'目标':<36}{'发现':>6}{'高危':>6}{'中危':>6}")
+        for target, count, counts in rows:
+            _out(f"{target:<36}{count:>6}{counts['high']:>6}{counts['medium']:>6}")
+        if failed:
+            warn(f"{len(failed)} 个目标失败：" + "、".join(t for t, _ in failed[:5]))
+    saved = save_report(f"{kind}-batch", f"{len(targets)} 个目标", all_findings,
+                        meta={"targets": targets, "failed": [t for t, _ in failed]})
+    if not args.json:
+        ok(f"汇总报告：{saved}")
+    _out("")
+
+
 def dir_bruteforce(base_url: str, timeout: float = 6.0, threads: int = 16,
                    words: list | None = None) -> list:
     base = base_url.rstrip("/") + "/"
@@ -1639,6 +1899,35 @@ def send_point(point: dict, value: str, timeout: float) -> HttpResult:
     return http_request(with_param(point["endpoint"], point["param"], value), timeout=timeout)
 
 
+def _reflect_context(body: str, needle: str) -> tuple[str, str]:
+    """判断反射落在哪种上下文里：text / attr / script / comment。
+
+    返回 (context, 说明)。只做字符串定位，不追求完整 HTML 解析。
+    """
+    index = body.find(needle)
+    if index < 0:
+        return "none", "没有原样出现"
+    before = body[:index]
+    # 注释里
+    if before.count("<!--") > before.count("-->"):
+        return "comment", "落在 HTML 注释里"
+    # 脚本 / 样式块里
+    for tag in ("script", "style"):
+        opened = before.rfind(f"<{tag}")
+        closed = before.rfind(f"</{tag}>")
+        if opened > closed:
+            return "script", f"落在 <{tag}> 块里"
+    # 属性值里：往前找最近的 '<' 与 '>'，两者之间还有 '=' 且引号未闭合
+    lt, gt = before.rfind("<"), before.rfind(">")
+    if lt > gt:
+        fragment = before[lt:]
+        if "=" in fragment and fragment.count('"') % 2 == 1:
+            return "attr", "落在双引号属性值里"
+        if "=" in fragment and fragment.count("'") % 2 == 1:
+            return "attr", "落在单引号属性值里"
+    return "text", "落在 HTML 文本节点里"
+
+
 def xss_scan(url: str, timeout: float = 8.0) -> list:
     marker = "mkx" + uuid.uuid4().hex[:8]
     payload = f"<b>{marker}</b>"
@@ -1652,11 +1941,16 @@ def xss_scan(url: str, timeout: float = 8.0) -> list:
             continue
         body = response.body
         if payload in body:
+            context, where = _reflect_context(body, payload)
+            severity = {"text": "high", "attr": "medium", "script": "medium"}.get(context, "low")
             findings.append({
-                "type": "xss-reflect", "severity": "high", "title": "疑似反射型 XSS",
-                "detail": f"{point['location']} 参数 {point['param']}：标记原样反射",
-                "param": point["param"], "payload": payload,
-                "evidence": "注入的 <b> 标签未经转义出现在响应里",
+                "type": "xss-reflect", "severity": severity,
+                "title": "疑似反射型 XSS" if context == "text" else "参数反射（上下文受限）",
+                "detail": f"{point['location']} 参数 {point['param']}：标记原样反射，{where}",
+                "param": point["param"], "payload": payload, "context": context,
+                "evidence": f"注入的 <b> 标签未经转义出现，{where}"
+                            + ("；文本节点可执行" if context == "text"
+                               else "；要利用还需闭合当前上下文"),
             })
         elif marker in body:
             findings.append({
@@ -1956,6 +2250,15 @@ LEAK_PATTERNS = [
 ]
 
 
+LEAK_PLACEHOLDERS = ("EXAMPLE", "XXXX", "YOUR_", "YOUR-", "CHANGEME", "PLACEHOLDER",
+                     "AKIAIOSFODNN7EXAMPLE", "0123456789", "demo", "dummy")
+
+
+def _looks_placeholder(value: str) -> bool:
+    upper = value.upper()
+    return any(hint.upper() in upper for hint in LEAK_PLACEHOLDERS)
+
+
 def leak_scan(url: str, timeout: float = 8.0) -> list:
     response = http_request(url, timeout=timeout)
     if not response.ok:
@@ -1966,6 +2269,8 @@ def leak_scan(url: str, timeout: float = 8.0) -> list:
         for value in pattern.findall(body)[:10]:
             if kind == "email" and value.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".css", ".js")):
                 continue
+            if kind != "email" and _looks_placeholder(value):
+                continue  # 文档示例里的假 key，别当泄露报
             key = (kind, value)
             if key in seen:
                 continue
@@ -2169,6 +2474,14 @@ def cmd_subdomain(args) -> None:
         _out(f"发现 {len([f for f in findings if f['type'] == 'subdomain'])} 个子域名：")
         for finding in findings:
             _out(f"  [{finding['severity']:<6}] {finding['title']:<32} {finding['detail']}")
+    hosts = [f["host"] for f in findings if f.get("type") == "subdomain"]
+    if hosts:
+        queue = BASE_DIR / "cache" / f"batch-{target.host}.txt"
+        queue.parent.mkdir(parents=True, exist_ok=True)
+        queue.write_text("\n".join(hosts) + "\n", encoding="utf-8")
+        if not args.json:
+            _out(f"批量队列已写入 {queue}（{len(hosts)} 个目标）")
+            _out(f"  下一步：python3 minirecon.py scan -f {queue} --authorized --yes")
     save_report("subdomain", target.host, findings)
 
 
@@ -3662,12 +3975,15 @@ def build_parser() -> argparse.ArgumentParser:
     doctor.set_defaults(func=cmd_doctor)
 
     scan = subparsers.add_parser("scan", help="端口扫描 + HTTP 指纹")
-    scan.add_argument("target", help="IP、域名或 URL")
+    scan.add_argument("target", nargs="?", help="IP、域名或 URL；用 -f 时可省略")
     scan.add_argument("--ports", default="", help="如 80,443,8000-8100；默认常见端口")
     scan.add_argument("--timeout", type=float, default=1.0, help="单口超时秒数（默认 1.0）")
     scan.add_argument("--authorized", action="store_true", help="声明对公网目标有授权")
     scan.add_argument("--yes", action="store_true", help="跳过交互确认（仍须 --authorized）")
     scan.add_argument("--json", action="store_true", help="stdout 输出 JSON")
+    scan.add_argument("-f", "--targets", help="批量目标文件：一行一个，忽略 # 注释")
+    scan.add_argument("--cookie", default="", help="整批共用的 Cookie")
+    scan.add_argument("--header", action="append", default=[], help="额外请求头，可重复")
     scan.set_defaults(func=cmd_scan)
 
     sqli = subparsers.add_parser("sqli", help="SQL 注入检测（内置引擎）")
@@ -3708,21 +4024,27 @@ def build_parser() -> argparse.ArgumentParser:
     dns.set_defaults(func=cmd_dns)
 
     fingerprint_parser = subparsers.add_parser("fingerprint", help="HTTP 指纹与安全头")
-    fingerprint_parser.add_argument("url", help="目标 URL")
+    fingerprint_parser.add_argument("url", nargs="?", help="目标 URL；用 -f 时可省略")
     fingerprint_parser.add_argument("--timeout", type=float, default=8.0)
     fingerprint_parser.add_argument("--authorized", action="store_true")
     fingerprint_parser.add_argument("--yes", action="store_true")
     fingerprint_parser.add_argument("--json", action="store_true")
+    fingerprint_parser.add_argument("-f", "--targets", help="批量目标文件：一行一个，忽略 # 注释")
+    fingerprint_parser.add_argument("--cookie", default="", help="整批共用的 Cookie")
+    fingerprint_parser.add_argument("--header", action="append", default=[], help="额外请求头，可重复")
     fingerprint_parser.set_defaults(func=cmd_fingerprint)
 
     dirb = subparsers.add_parser("dirb", help="目录 / 敏感文件探测")
-    dirb.add_argument("url", help="目标 URL")
+    dirb.add_argument("url", nargs="?", help="目标 URL；用 -f 时可省略")
     dirb.add_argument("--timeout", type=float, default=6.0)
     dirb.add_argument("--threads", type=int, default=16)
     dirb.add_argument("--wordlist", help="自定义词表文件（一行一个，# 开头忽略）")
     dirb.add_argument("--authorized", action="store_true")
     dirb.add_argument("--yes", action="store_true")
     dirb.add_argument("--json", action="store_true")
+    dirb.add_argument("-f", "--targets", help="批量目标文件：一行一个，忽略 # 注释")
+    dirb.add_argument("--cookie", default="", help="整批共用的 Cookie")
+    dirb.add_argument("--header", action="append", default=[], help="额外请求头，可重复")
     dirb.set_defaults(func=cmd_dirb)
 
     ssl_parser = subparsers.add_parser("ssl", help="HTTPS 证书信息")
@@ -3732,19 +4054,25 @@ def build_parser() -> argparse.ArgumentParser:
     ssl_parser.set_defaults(func=cmd_ssl)
 
     xss = subparsers.add_parser("xss", help="反射型 XSS 检测")
-    xss.add_argument("url", help="目标 URL（可带查询参数或表单）")
+    xss.add_argument("url", nargs="?", help="目标 URL；用 -f 时可省略")
     xss.add_argument("--timeout", type=float, default=8.0)
     xss.add_argument("--authorized", action="store_true")
     xss.add_argument("--yes", action="store_true")
     xss.add_argument("--json", action="store_true")
+    xss.add_argument("-f", "--targets", help="批量目标文件：一行一个，忽略 # 注释")
+    xss.add_argument("--cookie", default="", help="整批共用的 Cookie")
+    xss.add_argument("--header", action="append", default=[], help="额外请求头，可重复")
     xss.set_defaults(func=cmd_xss)
 
     cors = subparsers.add_parser("cors", help="CORS 配置检测")
-    cors.add_argument("url", help="目标 URL")
+    cors.add_argument("url", nargs="?", help="目标 URL；用 -f 时可省略")
     cors.add_argument("--timeout", type=float, default=8.0)
     cors.add_argument("--authorized", action="store_true")
     cors.add_argument("--yes", action="store_true")
     cors.add_argument("--json", action="store_true")
+    cors.add_argument("-f", "--targets", help="批量目标文件：一行一个，忽略 # 注释")
+    cors.add_argument("--cookie", default="", help="整批共用的 Cookie")
+    cors.add_argument("--header", action="append", default=[], help="额外请求头，可重复")
     cors.set_defaults(func=cmd_cors)
 
     codec = subparsers.add_parser("codec", help="哈希 / Base64 / URL / Hex / ROT13")
@@ -3783,11 +4111,14 @@ def build_parser() -> argparse.ArgumentParser:
     subdomain.set_defaults(func=cmd_subdomain)
 
     leak = subparsers.add_parser("leak", help="页面信息泄露检测（key / 私钥 / 注释口令）")
-    leak.add_argument("url", help="目标 URL")
+    leak.add_argument("url", nargs="?", help="目标 URL；用 -f 时可省略")
     leak.add_argument("--timeout", type=float, default=8.0)
     leak.add_argument("--authorized", action="store_true")
     leak.add_argument("--yes", action="store_true")
     leak.add_argument("--json", action="store_true")
+    leak.add_argument("-f", "--targets", help="批量目标文件：一行一个，忽略 # 注释")
+    leak.add_argument("--cookie", default="", help="整批共用的 Cookie")
+    leak.add_argument("--header", action="append", default=[], help="额外请求头，可重复")
     leak.set_defaults(func=cmd_leak)
 
     redirect = subparsers.add_parser("redirect", help="开放重定向检测")
@@ -3799,10 +4130,13 @@ def build_parser() -> argparse.ArgumentParser:
     redirect.set_defaults(func=cmd_redirect)
 
     tlsconf = subparsers.add_parser("tlsconf", help="TLS 协议 / 弱套件检查")
-    tlsconf.add_argument("host", help="域名或 IP")
+    tlsconf.add_argument("host", nargs="?", help="域名或 IP；用 -f 时可省略")
     tlsconf.add_argument("--port", type=int, default=443)
     tlsconf.add_argument("--timeout", type=float, default=15.0)
     tlsconf.add_argument("--json", action="store_true")
+    tlsconf.add_argument("-f", "--targets", help="批量目标文件：一行一个，忽略 # 注释")
+    tlsconf.add_argument("--cookie", default="", help="整批共用的 Cookie")
+    tlsconf.add_argument("--header", action="append", default=[], help="额外请求头，可重复")
     tlsconf.set_defaults(func=cmd_tlsconf)
 
     banner = subparsers.add_parser("banner", help="服务 banner 抓取")
@@ -3815,12 +4149,15 @@ def build_parser() -> argparse.ArgumentParser:
     banner.set_defaults(func=cmd_banner)
 
     expose = subparsers.add_parser("expose", help="暴露面自检（PTR / WHOIS / 端口 / banner）")
-    expose.add_argument("host", help="自己的域名或公网 IP；填 self 自动查出口 IP")
+    expose.add_argument("host", nargs="?", help="自己的域名或公网 IP；用 -f 时可省略")
     expose.add_argument("--ports", default="", help="只测这些端口，如 22,80,443")
     expose.add_argument("--timeout", type=float, default=4.0)
     expose.add_argument("--authorized", action="store_true")
     expose.add_argument("--yes", action="store_true")
     expose.add_argument("--json", action="store_true")
+    expose.add_argument("-f", "--targets", help="批量目标文件：一行一个，忽略 # 注释")
+    expose.add_argument("--cookie", default="", help="整批共用的 Cookie")
+    expose.add_argument("--header", action="append", default=[], help="额外请求头，可重复")
     expose.set_defaults(func=cmd_expose)
 
     shodan = subparsers.add_parser(
@@ -3847,6 +4184,14 @@ def build_parser() -> argparse.ArgumentParser:
                              help="只比某个来源（scan / banner / expose），默认跟随最近一张快照")
     assets_diff.add_argument("--json", action="store_true")
     assets_diff.set_defaults(func=cmd_assets)
+    assets_search_p = assets_sub.add_parser("search", help="跨目标搜索端口 / 服务 / banner")
+    assets_search_p.add_argument("keyword", help="关键词，如 443、nginx、title")
+    assets_search_p.add_argument("--limit", type=int, default=30)
+    assets_search_p.set_defaults(func=cmd_assets)
+    assets_trend = assets_sub.add_parser("trend", help="某个目标最近几次快照的变化趋势")
+    assets_trend.add_argument("host")
+    assets_trend.add_argument("--limit", type=int, default=8)
+    assets_trend.set_defaults(func=cmd_assets)
     assets_prune = assets_sub.add_parser("prune", help="每个目标只保留最近 N 张快照")
     assets_prune.add_argument("--keep", type=int, default=20)
     assets_prune.add_argument("--host", default=None)
@@ -3914,6 +4259,23 @@ def main(argv=None) -> int:
     args = parser.parse_args(raw_argv)
     if getattr(args, "json", False):
         _HUMAN = False
+    global _HTTP_COOKIE
+    if getattr(args, "cookie", ""):
+        _HTTP_COOKIE = args.cookie
+    for raw_header in getattr(args, "header", []) or []:
+        if ":" in raw_header:
+            key, value = raw_header.split(":", 1)
+            _HTTP_HEADERS[key.strip()] = value.strip()
+    if getattr(args, "targets", None):
+        attr = BATCH_MODULES.get(args.command)
+        if not attr:
+            parser.error(f"{args.command} 不支持 --targets")
+        try:
+            run_batch(args, attr, args.func, args.command)
+        except KeyboardInterrupt:
+            print("\n已中断。", file=sys.stderr)
+            return 130
+        return 0
     try:
         args.func(args)
     except KeyboardInterrupt:

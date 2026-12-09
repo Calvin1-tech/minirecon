@@ -9,7 +9,7 @@
 <body>
 <header class="top">
   <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
-  <span class="ver">v0.9.0 · 授权测试控制台</span>
+  <span class="ver">v0.10.0 · 授权测试控制台</span>
   <nav class="links">
     <a href="index.html">总览</a>
     <a href="workflow.html">自检流程</a>
@@ -83,7 +83,7 @@
 <h2>字段怎么填</h2>
 <div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>目标</td><td class="mono">127.0.0.1</td><td>填 scan / banner / expose 跑过的那个目标（IP 或域名），大小写和末尾斜杠都会被规整。</td><td class="mono">位置参数</td></tr></tbody></table></div>
 <h2>照这个填</h2>
-<section class="ex"><div class="exh"><span class="exn">01</span><h3>看最近一次变化</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>127.0.0.1</code></div><pre class="cmd"><code>python3 minirecon.py assets diff 127.0.0.1</code></pre><p class="expect"><b>预期：</b>先打印两张快照的编号、时间、来源，再按 <code>+ 新增 / - 消失 / ~ 变化</code> 列出差异；两次完全一致时输出「两次快照完全一致」。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>列出所有有快照的目标</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>（命令行）</code></div><pre class="cmd"><code>python3 minirecon.py assets list</code></pre><p class="expect"><b>预期：</b>表格列出目标、快照数、最近一张快照的观测数、最后活动时间。</p></div></section><section class="ex"><div class="exh"><span class="exn">03</span><h3>清理旧快照</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>（命令行）</code></div><pre class="cmd"><code>python3 minirecon.py assets prune --keep 20</code></pre><p class="expect"><b>预期：</b>每个目标只保留最近 20 张快照，其余连同观测一起删除，并报告删了多少张。</p></div></section>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>看最近一次变化</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>127.0.0.1</code></div><pre class="cmd"><code>python3 minirecon.py assets diff 127.0.0.1</code></pre><p class="expect"><b>预期：</b>先打印两张快照的编号、时间、来源，再按 <code>+ 新增 / - 消失 / ~ 变化</code> 列出差异；两次完全一致时输出「两次快照完全一致」。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>列出所有有快照的目标</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>（命令行）</code></div><pre class="cmd"><code>python3 minirecon.py assets list</code></pre><p class="expect"><b>预期：</b>表格列出目标、快照数、最近一张快照的观测数、最后活动时间。</p></div></section><section class="ex"><div class="exh"><span class="exn">03</span><h3>跨目标搜一个端口 / 服务</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>（命令行）</code></div><pre class="cmd"><code>python3 minirecon.py assets search 443</code></pre><p class="expect"><b>预期：</b>把所有存过 443 的目标列出来（目标 / 类型 / 键 / 值），换 <code>search nginx</code> 还能按服务名搜。</p></div></section><section class="ex"><div class="exh"><span class="exn">04</span><h3>看变更趋势</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>（命令行）</code></div><pre class="cmd"><code>python3 minirecon.py assets trend 127.0.0.1</code></pre><p class="expect"><b>预期：</b>逐次列出最近 8 张快照的新增 / 消失 / 变化条数，一眼看出哪天开始变的。</p></div></section><section class="ex"><div class="exh"><span class="exn">05</span><h3>清理旧快照</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>（命令行）</code></div><pre class="cmd"><code>python3 minirecon.py assets prune --keep 20</code></pre><p class="expect"><b>预期：</b>每个目标只保留最近 20 张快照，其余连同观测一起删除，并报告删了多少张。</p></div></section>
 <h2>结果怎么看</h2>
 <ul class="reads"><li><b>新增（+）</b> medium：上次没有、这次有的端口 / banner / 头。新开的端口最值得看。</li><li><b>消失（-）</b> info：上次有、这次没有。可能是服务关了、防火墙规则变了，也可能是这次没扫到。</li><li><b>变化（~）</b> low：同一个 key 的值变了，例如 <code>OpenSSH_8.9 → OpenSSH_9.6</code>、<code>nginx/1.18 → nginx/1.24</code>。</li><li><b>快照数不足</b> info：第一次扫只有一张快照，再扫一次才有 diff 可看。</li></ul>
 <h2>常见坑</h2>
@@ -92,7 +92,7 @@
 <div class="rel"><a href="port.html"><span>port</span>端口扫描</a><a href="ban.html"><span>ban</span>Banner 抓取</a><a href="exp.html"><span>exp</span>暴露面自检</a></div>
 
     </main>
-    <footer class="foot">MiniRecon v0.9.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+    <footer class="foot">MiniRecon v0.10.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
   </div>
 </div>
 <script src="assets/docs.js"></script>

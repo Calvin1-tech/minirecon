@@ -9,7 +9,7 @@
 <body>
 <header class="top">
   <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
-  <span class="ver">v0.9.0 · 授权测试控制台</span>
+  <span class="ver">v0.10.0 · 授权测试控制台</span>
   <nav class="links">
     <a href="index.html">总览</a>
     <a href="workflow.html">自检流程</a>
@@ -78,7 +78,7 @@
 <h1><span class="h1tag">leak</span>信息泄露</h1>
 <div class="pills"><span class="pill">Web 探测</span><span class="pill ok">本地免授权</span><span class="pill warn">公网需授权</span></div>
 <p class="lead">抓页面和注释，用内置规则找密钥、令牌、私钥、邮箱、内网 IP 和危险注释。</p>
-<p>JS / HTML 注释里常留着测试账号、API key、内网地址；这一类泄露不触发任何报错，扫描器不一定会喊。</p><p>只读一个页面，不爬站；命中的位置会给出上下文片段，方便人工复核。</p>
+<p>JS / HTML 注释里常留着测试账号、API key、内网地址；这一类泄露不触发任何报错，扫描器不一定会喊。</p><p>明显是占位符的 key（带 EXAMPLE / XXXX / CHANGEME 等字样）会被跳过，避免把文档示例当事故。</p><p>只读一个页面，不爬站；命中的位置会给出上下文片段，方便人工复核。</p>
 
 <h2>字段怎么填</h2>
 <div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>目标 URL</td><td class="mono">http://127.0.0.1:8765/leak</td><td>单页；多页就逐页跑。</td><td class="mono">位置参数</td></tr><tr><td>超时（秒）</td><td class="mono">8</td><td>内网 3 秒。</td><td class="mono">--timeout</td></tr></tbody></table></div>
@@ -92,7 +92,7 @@
 <div class="rel"><a href="refl.html"><span>refl</span>XSS 反射</a><a href="dir.html"><span>dir</span>目录爆破</a><a href="cors.html"><span>cors</span>CORS 检测</a></div>
 
     </main>
-    <footer class="foot">MiniRecon v0.9.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+    <footer class="foot">MiniRecon v0.10.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
   </div>
 </div>
 <script src="assets/docs.js"></script>

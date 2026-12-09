@@ -1,5 +1,13 @@
 # 更新日志
 
+## 0.10.0 — 2026-12-09
+
+- **批量多目标**：`scan` / `head` / `dirb` / `leak` / `tlsconf` / `expose` / `xss` / `cors` 支持 `-f targets.txt`，整批共用 `--cookie` / `--header`，产出 `*-batch` 汇总报告（每目标一行 + 高危计数 + 修复清单），单个目标失败不中断整批。
+- **结论更可信**：`sqli` 命中后自动做时间盲注二次确认（MySQL / PostgreSQL / MSSQL 各两次 SLEEP）；`xss` 按反射上下文分级（文本节点 high、属性 / 脚本块 medium、注释 low）；`leak` 跳过 `EXAMPLE` / `XXXX` / `CHANGEME` 这类占位 key，不再把文档示例当事故。
+- **报告加修复清单**：按发现类型给出「怎么修 + 复现命令」，单目标和批量报告都有。
+- **资产库联动**：`assets search <关键词>` 跨目标搜端口 / 服务 / banner，`assets trend <目标>` 看逐次变化；`subdomain` 枚举完自动写 `cache/batch-<域名>.txt` 批量队列。
+- selftest 增加 `batch` / `report-fix` 两项，共 34 PASS。
+
 ## 0.9.0 — 2026-12-09
 
 - **目录爆破词表 60 → 348 条**：补后台、中间件暴露面（actuator / swagger / druid / nacos）、配置与备份、上传目录、CMS 面板、接口路径。

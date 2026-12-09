@@ -19,7 +19,7 @@ import html
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-VERSION = "v0.9.0"
+VERSION = "v0.10.0"
 GENERATED = "2026-12-09"
 
 GROUPS = ["侦察", "Web 探测", "注入", "工具箱"]
@@ -371,7 +371,7 @@ M(
 
 M(
     slug="ast", mod="assets", tag="ast", name="资产库", group="侦察", auth=False,
-    card="每次扫描自动存快照，同一目标再扫一次就比出「新开 / 关闭 / 变化」。",
+    card="每次扫描自动存快照，再扫就比出「新开 / 关闭 / 变化」；可跨目标搜端口、看趋势。",
     cli="python3 minirecon.py assets diff 127.0.0.1",
     lead="把每次 scan / banner / expose 的观测存成本地快照；同一个目标再扫一次，自动比出新增了哪些端口、关掉了哪些、banner 和 Server 头变没变。数据存在本地 SQLite（cache/assets.db），不联网、不上传。",
     why=[
@@ -392,6 +392,14 @@ M(
            [("目标", "（命令行）")],
            "python3 minirecon.py assets list",
            "表格列出目标、快照数、最近一张快照的观测数、最后活动时间。"),
+        EX("跨目标搜一个端口 / 服务",
+           [("目标", "（命令行）")],
+           "python3 minirecon.py assets search 443",
+           "把所有存过 443 的目标列出来（目标 / 类型 / 键 / 值），换 <code>search nginx</code> 还能按服务名搜。"),
+        EX("看变更趋势",
+           [("目标", "（命令行）")],
+           "python3 minirecon.py assets trend 127.0.0.1",
+           "逐次列出最近 8 张快照的新增 / 消失 / 变化条数，一眼看出哪天开始变的。"),
         EX("清理旧快照",
            [("目标", "（命令行）")],
            "python3 minirecon.py assets prune --keep 20",
@@ -498,6 +506,7 @@ M(
     lead="往 URL 参数和页面表单里塞一个带唯一标记的 <code>&lt;b&gt;</code> 标签，看它会不会原样回到 HTML 里。",
     why=[
         "反射型 XSS 的本质是「用户输入未经编码就被拼进页面」；这是最容易自动化确认的一类。",
+        "现在会看反射落在哪：HTML 文本节点标 high（可直接执行）；落在属性值或 <code>&lt;script&gt;</code> 里标 medium（还要闭合引号/标签才能利用）；落在注释里标 low。",
         "它只做反射检测，不弹窗、不执行 JS——不会真的去攻击浏览器。",
     ],
     fields=[
@@ -572,6 +581,7 @@ M(
     lead="抓页面和注释，用内置规则找密钥、令牌、私钥、邮箱、内网 IP 和危险注释。",
     why=[
         "JS / HTML 注释里常留着测试账号、API key、内网地址；这一类泄露不触发任何报错，扫描器不一定会喊。",
+        "明显是占位符的 key（带 EXAMPLE / XXXX / CHANGEME 等字样）会被跳过，避免把文档示例当事故。",
         "只读一个页面，不爬站；命中的位置会给出上下文片段，方便人工复核。",
     ],
     fields=[
@@ -685,7 +695,8 @@ M(
     lead="加一个单引号看报错，再做布尔对比，判断参数是不是被拼进了 SQL。",
     why=[
         "它是最快的「有没有注入」判定：报错型看 500 + SQL 错误原文，布尔型看真/假条件下的响应差异。",
-        "内置引擎不做时间盲注、联合查询、堆叠语句，只确认存在；真正的取数交给 sqlmap 模块。",
+        "命中后会自动做**时间盲注二次确认**（MySQL / PostgreSQL / MSSQL 的 SLEEP / WAITFOR 各打两次），两次都真被拖住才把置信度提成 high。",
+        "内置引擎不做联合查询、堆叠语句、取数；真正的数据提取交给 sqlmap 模块。",
     ],
     fields=[
         F("目标 URL", "http://127.0.0.1:8765/search?q=apple", "带参数的 URL；没参数就只测页面表单。", "位置参数"),

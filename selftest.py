@@ -194,6 +194,28 @@ def main() -> int:
             print(f"FAIL report-en: exit {proc.returncode} en_ok={en_ok}")
             failed += 1
 
+        # 批量模式：一份目标文件跑完要产出一份 *-batch 报告
+        batch_file = BASE / "cache" / "selftest-targets.txt"
+        batch_file.parent.mkdir(parents=True, exist_ok=True)
+        batch_file.write_text("127.0.0.1\n", encoding="utf-8")
+        proc = run(["scan", "-f", str(batch_file), "--authorized", "--yes"])
+        batch_reports = sorted((BASE / "reports").glob("*-batch.json"))
+        if proc.returncode == 0 and batch_reports:
+            print("PASS batch: 目标文件批量扫描产出汇总报告")
+        else:
+            print(f"FAIL batch: exit {proc.returncode} reports={len(batch_reports)}")
+            failed += 1
+
+        # 修复清单：报告里要给出「怎么修 + 复现命令」
+        proc = run(["report", "--all"])
+        fix_ok = any("修复清单" in path.read_text(encoding="utf-8")
+                     for path in (BASE / "reports").glob("*.html"))
+        if proc.returncode == 0 and fix_ok:
+            print("PASS report-fix: 报告包含修复清单与复现命令")
+        else:
+            print(f"FAIL report-fix: fix_ok={fix_ok}")
+            failed += 1
+
         # ---- 资产库：scan 自动入库 → list 能看到 → diff 给出可读结论 ----
         proc = run(["assets", "list"])
         if proc.returncode == 0 and "127.0.0.1" in proc.stdout:
