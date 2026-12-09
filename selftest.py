@@ -326,6 +326,27 @@ def main() -> int:
                     print(f"FAIL web-api-batch: {str(result)[:200]}")
                     failed += 1
 
+                # 控制台的一次评估：返回 report 路径，且 /report/ 能取到那份 HTML
+                request = urllib.request.Request(
+                    f"http://127.0.0.1:{WEB_PORT}/api/run",
+                    data=json.dumps({"module": "assess",
+                                     "params": {"target": "127.0.0.1:8765", "timeout": 3,
+                                                "deep": False}}).encode(),
+                    headers={"Content-Type": "application/json", "X-MiniRecon": "1"},
+                )
+                result = json.loads(urllib.request.urlopen(request, timeout=60).read())
+                report = str(result.get("report") or "")
+                served = False
+                if report.startswith("/report/"):
+                    page = urllib.request.urlopen(
+                        f"http://127.0.0.1:{WEB_PORT}{report}", timeout=10).read().decode("utf-8", "replace")
+                    served = "按目标汇总" in page
+                if result.get("ok") and served:
+                    print("PASS web-assess: 控制台可生成并打开汇总报告")
+                else:
+                    print(f"FAIL web-assess: {str(result)[:200]} report={report} served={served}")
+                    failed += 1
+
                 # 公网目标未勾选授权，API 必须拒绝
                 request = urllib.request.Request(
                     f"http://127.0.0.1:{WEB_PORT}/api/run",

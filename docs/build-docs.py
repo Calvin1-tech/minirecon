@@ -19,7 +19,7 @@ import html
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-VERSION = "v1.3.0"
+VERSION = "v1.3.1"
 GENERATED = "2026-12-09"
 
 GROUPS = ["侦察", "Web 探测", "注入", "工具箱"]

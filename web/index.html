@@ -384,6 +384,11 @@ const MODULES = {
             {n:"cookie", l:"Cookie", v:"", ph:"已有会话可不填登录"},
             {n:"cookie_b", l:"第二账号 Cookie", v:"", ph:"越权对比用"},
             {n:"deep", l:"深度检测（目录 / XSS / SQL 注入）", v:true, type:"check", wide:true}]},
+  assess: {group:"工具箱", name:"一次评估", tag:"ass", auth:true,
+    desc:"多个目标各跑一轮，合成一份 HTML：严重度分布、按目标汇总、资产变更、修复清单。",
+    fields:[{n:"target", l:"目标（可多个，逗号分隔）", v:"127.0.0.1:8765, 127.0.0.1:8799", req:true, wide:true},
+            {n:"timeout", l:"单请求超时（秒）", v:"6", type:"number"},
+            {n:"deep", l:"深度检测（目录 / XSS / SQL 注入）", v:true, type:"check", wide:true}]},
   audit: {group:"工具箱", name:"一键体检", tag:"aud", auth:true,
     desc:"输入一个网址，跑一遍信息收集 + 常见漏洞检测，输出攻击面、当前能否复现和下一步命令。",
     fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/", req:true},
@@ -408,7 +413,7 @@ const GROUP_ORDER = ["侦察","Web 探测","注入","工具箱"];
 const DOCS = {scan:"port", fingerprint:"head", dns:"res", net:"net", subdomain:"sub",
   banner:"ban", expose:"exp", shodan:"shod", assets:"ast", dirb:"dir", ssl:"tls", xss:"refl", cors:"cors", leak:"leak",
   redirect:"redir", tlsconf:"tls2", sqli:"inj", sqlmap:"sqlmap-tutorial", audit:"audit",
-  flow:"flow", codec:"enc", jwt:"tok", payload:"rev"};
+  flow:"flow", assess:"assess", codec:"enc", jwt:"tok", payload:"rev"};
 const SEV_LABEL = {high:"高危", medium:"中危", low:"低危", info:"信息"};
 const SEV_RANK = {high:0, medium:1, low:2, info:3};
 const $ = (id) => document.getElementById(id);
@@ -453,6 +458,7 @@ const EN_MODULES = {
   sqli:{name:"SQL injection", desc:"Error-based plus boolean-based checks on URL parameters and forms. Detection only, no dumping."},
   sqlmap:{name:"sqlmap", desc:"Hand a confirmed hole to sqlmap. Takeover and file access flags are blocked."},
   flow:{name:"One-shot flow", desc:"Profile, detect, session, IDOR, API discovery — then a report draft and a short to-do list."},
+  assess:{name:"Assessment", desc:"Run every target once and merge into one report: severity distribution, per-target table, asset changes, fix list."},
   audit:{name:"One-shot audit", desc:"Recon plus common web checks in one run: attack surface, what reproduces now, next commands."},
   codec:{name:"Codec", desc:"Hash, Base64, URL, Hex and ROT13 conversions, all local."},
   jwt:{name:"JWT decode", desc:"Decode header and payload. No signature check, no cracking."},
@@ -466,6 +472,7 @@ const EN_LABEL = {
   "只测这些端口":"Only these ports","IP 或域名":"IP or domain","单请求超时（秒）":"Per-request timeout (s)",
   "动作":"Action","目标（diff / trend 用）":"Target (diff / trend)","关键词（search 用）":"Keyword (search)",
   "自定义词表（可选）":"Custom wordlist (optional)","不测页面表单":"Skip page forms","POST 数据":"POST body","Cookie":"Cookie","额外参数":"Extra arguments",
+  "目标（可多个，逗号分隔）":"Targets (comma separated)",
   "登录地址":"Login URL","账号 A":"Account A","账号 B":"Account B","资源模板":"Resource template",
   "模板 ID 取值":"Template IDs","低权不该进的路径":"Paths a low-priv user should not reach",
   "第二账号 Cookie":"Second-account cookie","深度检测（目录 / XSS / SQL 注入）":"Deep checks (dir / XSS / SQLi)",
@@ -638,6 +645,9 @@ function render(data) {
     <span class="summary">${esc(data.summary || "")}</span>
     <span class="elapsed">${esc(data.elapsed ?? "")}s</span>
   </div>`;
+  const rep = data.report
+    ? `<a class="rep" href="${esc(data.report)}" target="_blank" rel="noopener">${en() ? "Open merged report" : "打开汇总报告"}</a>`
+    : "";
   const body = cards.map(c => {
     const detail = String(c.detail || "");
     const cls = detail.includes("\n") ? "cd pre" : "cd";
@@ -652,7 +662,7 @@ function render(data) {
   const text = data.text ? `<pre class="term">${esc(data.text)}</pre>` : "";
   const none = (!cards.length && !data.text)
     ? `<div class="empty">${en() ? EN_UI.none : "没有发现明显问题。"}</div>` : "";
-  $("result").innerHTML = head + body + text + none;
+  $("result").innerHTML = head + rep + body + text + none;
 }
 
 // ---------- 历史 ----------

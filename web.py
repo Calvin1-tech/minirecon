@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shlex
 import shutil
 import socket
@@ -444,6 +445,31 @@ def _expose(params: dict) -> dict:
             "cards": _cards(findings), "text": ""}
 
 
+def _assess(params: dict) -> dict:
+    raw = str(params.get("target") or "")
+    targets = [part.strip() for part in re.split(r"[,\n]", raw) if part.strip()]
+    if not targets:
+        raise SystemExit("至少给一个目标")
+    for raw_target in targets:
+        _scope(raw_target, params, "一次评估")
+    result = mk.assessment_run(
+        targets,
+        timeout=float(params.get("timeout") or 8),
+        deep=bool(params.get("deep", True)),
+    )
+    path = mk.save_report("assessment", result["target"], result["findings"],
+                          meta={"assessment": result["assessment"],
+                                "targets": result["targets"]})
+    html = Path(path).with_suffix(".html")
+    return {
+        "target": result["target"],
+        "summary": result["summary"],
+        "cards": _cards(result["findings"]),
+        "text": "",
+        "report": f"/report/{html.name}",
+    }
+
+
 MODULES = {
     "scan": _scan,
     "fingerprint": _fingerprint,
@@ -465,6 +491,7 @@ MODULES = {
     "shodan": _shodan,
     "assets": _assets,
     "audit": _audit,
+    "assess": _assess,
     "flow": _flow,
 }
 
@@ -627,6 +654,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._redirect("/docs/index.html")
         if path.startswith("/docs/"):
             return self._docs(path[len("/docs/"):])
+        if path.startswith("/report/"):
+            return self._report(path[len("/report/"):])
         if path == "/api/state":
             return self._json(200, {
                 "version": VERSION,
@@ -638,6 +667,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/lab":
             return self._json(200, lab_status())
         return self._json(404, {"ok": False, "error": "not found"})
+
+    def _report(self, name: str) -> None:
+        name = Path(name).name  # 只允许文件名，防目录穿越
+        if not name.endswith(".html"):
+            return self._json(404, {"ok": False, "error": "not found"})
+        target = mk.REPORT_DIR / name
+        if not target.is_file():
+            return self._json(404, {"ok": False, "error": "report not found"})
+        return self._file(target, "text/html; charset=utf-8")
 
     def do_POST(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]

@@ -1,7 +1,7 @@
 services:
   minirecon:
     build: .
-    image: minirecon:1.3.0
+    image: minirecon:1.3.1
     container_name: minirecon
     ports:
       # 只映射到本机回环，别把没有鉴权的控制台暴露到局域网

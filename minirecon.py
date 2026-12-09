@@ -52,7 +52,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 
 # 内置数据（词表、CVE 规则）与脚本同目录
 _DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -4486,7 +4486,7 @@ def assessment_run(targets: list, timeout: float = 8.0, ports: list | None = Non
             audit = audit_target(target.url, timeout=timeout, ports=ports,
                                  deep=deep, do_whois=do_whois)
             items = list(audit.get("findings") or [])
-        except Exception as exc:  # noqa: BLE001
+        except (SystemExit, Exception) as exc:  # noqa: BLE001
             error = f"{type(exc).__name__}: {exc}"
         counts = {level: 0 for level in ("high", "medium", "low", "info")}
         for finding in items:
