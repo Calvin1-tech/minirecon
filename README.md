@@ -6,6 +6,8 @@
 
 ![控制台](web/preview.png)
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)　[在线模块手册](https://calvin1-tech.github.io/minirecon/)　[GitHub](https://github.com/Calvin1-tech/minirecon)
+
 ## 它是什么
 
 不是发行版，不换内核，也不打包一整套 Kali 工具。它是一个**零依赖的 Python 工具层**：命令行和本地 Web 控制台共用同一批检测函数，底层继续用系统 TCP/HTTP 能力和上游 sqlmap。
