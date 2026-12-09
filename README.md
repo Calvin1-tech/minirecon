@@ -91,6 +91,8 @@ minirecon            # 起控制台，浏览器自动打开 http://127.0.0.1:876
 cd minirecon && git pull && ./install.sh      # 覆盖 ~/MiniRecon 的旧代码
 ```
 
+第一次装、卡住了？看 **[图文安装教程](docs/安装教程.md)**（逐命令 + 截图 + 常见报错）。
+
 **卸载**：删 `~/MiniRecon`、`~/.local/bin/minirecon`、`~/Library/Application Support/MiniRecon`（或 Linux 的 `~/.local/share/applications/minirecon.desktop`）即可，没有系统级改动。
 
 ## 快速开始
