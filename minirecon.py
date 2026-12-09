@@ -52,7 +52,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 BASE_DIR = Path(__file__).resolve().parent
 REPORT_DIR = BASE_DIR / "reports"
 LAB_APP = BASE_DIR / "lab" / "app.py"
@@ -1070,8 +1070,23 @@ def render_html_report(payload: dict, lang: str | None = None) -> str:
     meta = payload.get("meta") or {}
     meta_rows = "".join(
         f"<div><span>{_esc(key)}</span><b>{_esc(' / '.join(map(str, value)) if isinstance(value, list) else value)}</b></div>"
-        for key, value in meta.items() if isinstance(value, (str, int, float, list))
+        for key, value in meta.items()
+        if key != "timeline" and isinstance(value, (str, int, float, list))
     )
+    timeline = meta.get("timeline") or []
+    if isinstance(timeline, list) and timeline:
+        rows = "".join(
+            f'<div class="tl-row"><span class="t">+{item.get("at", 0)}s</span>'
+            f'<b>{_esc(_i18n.tr(str(item.get("label") or ""), lang) if lang == "en" else item.get("label") or "")}</b>'
+            f'<i>{_esc(item.get("count", 0))} 条 · {_esc(item.get("seconds", 0))}s'
+            f'{(" · 跳过：" + _esc(item.get("skipped") or "")) if item.get("skipped") else ""}</i></div>'
+            for item in timeline[:20]
+        )
+        timeline_section = (
+            '<section class="timeline"><h2>体检时间线</h2>' + rows + "</section>"
+        )
+    else:
+        timeline_section = ""
     return f"""<!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
@@ -1121,6 +1136,14 @@ def render_html_report(payload: dict, lang: str | None = None) -> str:
                  padding:4px 10px 4px 0; vertical-align:top; }}
   table.kv td {{ padding:4px 0; border-bottom:1px solid #f2f4f7;
                  word-break:break-all; font-family:ui-monospace,Menlo,monospace; }}
+  .timeline {{ margin-top:26px; }}
+  .timeline h2 {{ font-size:15px; margin:0 0 10px; }}
+  .tl-row {{ display:flex; gap:12px; align-items:baseline; padding:7px 12px;
+             background:#fff; border:1px solid var(--line); border-radius:8px;
+             margin-bottom:6px; font-size:13.5px; }}
+  .tl-row .t {{ color:var(--muted); font-family:ui-monospace,Menlo,monospace; min-width:52px; }}
+  .tl-row b {{ font-weight:600; min-width:110px; }}
+  .tl-row i {{ color:var(--muted); font-style:normal; }}
   .fixes {{ margin-top:26px; }}
   .fixes h2 {{ font-size:15px; margin:0 0 10px; }}
   table.fix {{ width:100%; border-collapse:collapse; font-size:13.5px; background:#fff;
@@ -1150,6 +1173,7 @@ def render_html_report(payload: dict, lang: str | None = None) -> str:
     {meta_rows}
   </div>
   {''.join(cards) or f'<div class="card"><h3>{t["none"]}</h3><p>{t["none_detail"]}</p></div>'}
+  {timeline_section}
   {fix_section}
   <footer>
     {t["byline"].format(v=_esc(payload.get('version', '')))}<br>
@@ -2978,18 +3002,38 @@ SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2, "info": 3}
 SEVERITY_LABEL = {"high": "高", "medium": "中", "low": "低", "info": "信息"}
 
 
+_AUDIT_TIMELINE: list | None = None
+_AUDIT_START = 0.0
+
+
 def _audit_safe(findings: list, label: str, fn, *args, **kwargs) -> list:
     """单步失败不中断体检；把错误降级成一条 warning。"""
+    started = time.time()
     try:
         result = fn(*args, **kwargs) or []
     except SystemExit as exc:
         warn(f"{label} 跳过：{exc}")
+        _timeline_add(label, 0, started, skipped=str(exc))
         return []
     except Exception as exc:  # noqa: BLE001 - 体检不允许因单步异常整体失败
         warn(f"{label} 失败：{exc}")
+        _timeline_add(label, 0, started, skipped=f"{type(exc).__name__}: {exc}")
         return []
     findings.extend(result)
+    _timeline_add(label, len(result), started)
     return result
+
+
+def _timeline_add(label: str, count: int, started: float, skipped: str = "") -> None:
+    if _AUDIT_TIMELINE is None:
+        return
+    _AUDIT_TIMELINE.append({
+        "at": round(started - _AUDIT_START, 1),
+        "label": label,
+        "count": count,
+        "seconds": round(time.time() - started, 2),
+        "skipped": skipped,
+    })
 
 
 def _audit_attack(finding: dict, target: "Target") -> dict | None:
@@ -3076,6 +3120,9 @@ def _audit_attack(finding: dict, target: "Target") -> dict | None:
 
 def audit_target(url: str, timeout: float = 8.0, ports: list | None = None,
                  deep: bool = True, do_whois: bool = True) -> dict:
+    global _AUDIT_TIMELINE, _AUDIT_START
+    _AUDIT_START = time.time()
+    _AUDIT_TIMELINE = []
     target = parse_target(url)
     findings: list[dict] = []
     info: dict = {"url": target.url, "scheme": target.scheme, "host": target.host,
@@ -3176,8 +3223,9 @@ def audit_target(url: str, timeout: float = 8.0, ports: list | None = None,
         f"；可直接复现 {len(actionable)} 项"
     )
     text = _audit_text(target, info, findings, plan, clean)
+    _timeline_add("汇总", len(findings), time.time())
     return {"target": target.url, "info": info, "findings": findings, "plan": plan,
-            "summary": summary, "text": text}
+            "summary": summary, "text": text, "timeline": _AUDIT_TIMELINE}
 
 
 def _audit_text(target: "Target", info: dict, findings: list, plan: list,
@@ -3238,7 +3286,8 @@ def cmd_audit(args) -> None:
     else:
         _out(result["text"])
     saved = save_report("audit", target.url, result["findings"],
-                        {"summary": result["summary"], "info": result["info"]})
+                        {"summary": result["summary"], "info": result["info"],
+                         "timeline": result.get("timeline") or []})
     ok(f"报告已保存：{saved}")
 
 
