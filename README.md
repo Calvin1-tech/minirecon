@@ -121,6 +121,10 @@ cd minirecon && git pull && ./install.sh      # 覆盖 ~/MiniRecon 的旧代码
 
 **卸载**：删 `~/MiniRecon`、`~/.local/bin/minirecon`、`~/Library/Application Support/MiniRecon`（或 Linux 的 `~/.local/share/applications/minirecon.desktop`）即可，没有系统级改动。
 
+## 控制台
+
+![资产总览：主机 / 快照 / 观测、端口与服务分布](docs/images/dashboard.png)
+
 ## 快速开始
 
 **方式一：桌面图标（macOS，推荐）**
