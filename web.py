@@ -185,7 +185,9 @@ def _fingerprint(params: dict) -> dict:
 
 def _dirb(params: dict) -> dict:
     target = _scope(params["url"], params, "目录探测")
-    findings = mk.dir_bruteforce(target.url, timeout=float(params.get("timeout") or 6.0))
+    words = mk.load_wordlist(params.get("wordlist") or None)
+    findings = mk.dir_bruteforce(target.url, timeout=float(params.get("timeout") or 6.0),
+                                 words=words)
     return {"target": target.url, "summary": f"发现 {len(findings)} 条路径",
             "cards": _cards(findings), "text": ""}
 
@@ -345,7 +347,33 @@ def _record(host: str, source: str, observations: list) -> None:
 
 
 def _assets(params: dict) -> dict:
+    action = str(params.get("action") or "diff").strip()
     host = str(params.get("host", "")).strip()
+    keyword = str(params.get("keyword", "")).strip()
+
+    if action in ("list", "search", "trend"):
+        if action == "list":
+            rows = mk.assets_hosts(200)
+            cards = [{"severity": "info", "title": f"{row['host']}",
+                      "detail": f"{row['snapshots']} 张快照 · 最近一次 {row['latest']} 条观测",
+                      "meta": {"最后活动": row["last_seen"]}} for row in rows[:200]]
+            return {"target": "资产库", "summary": f"{len(rows)} 个目标有快照", "cards": cards,
+                    "text": "\n".join(f"{r['host']}\t{r['snapshots']}\t{r['last_seen']}" for r in rows)}
+        if action == "search":
+            if not keyword:
+                raise SystemExit("先填关键词，比如 443、nginx、Title")
+            rows = mk.assets_search(keyword)
+            cards = [{"severity": "info", "title": f"{row['host']} · {row['kind']} {row['key']}",
+                      "detail": row["value"], "meta": {"快照时间": row["created_at"]}} for row in rows[:200]]
+            return {"target": f"搜索 {keyword}", "summary": f"命中 {len(rows)} 条", "cards": cards,
+                    "text": "\n".join(f"{r['host']}\t{r['kind']}\t{r['key']}\t{r['value']}" for r in rows)}
+        rows = mk.assets_trend(mk._clean_host(host)) if host else []
+        cards = [{"severity": "info", "title": row["at"],
+                  "detail": f"+{row['added']} 新增 / -{row['removed']} 消失 / ~{row['changed']} 变化 · 来源 {row['source']}",
+                  "meta": {}} for row in rows]
+        return {"target": host or "资产库", "summary": f"最近 {len(rows)} 次快照",
+                "cards": cards, "text": "\n".join(str(row) for row in rows)}
+
     if not host:
         raise SystemExit("先填一个目标（IP 或域名）")
     host = mk._clean_host(host)
@@ -466,7 +494,7 @@ def run_module_batch(module: str, params: dict) -> dict | None:
             break
     if not key:
         return None
-    targets = _split_targets(raw)[:50]
+    targets = _split_targets(raw)[:200]
     started = time.time()
     cards, texts, failed = [], [], []
     for index, target in enumerate(targets, 1):

@@ -22,7 +22,7 @@ A zero-dependency Python toolkit · a web console bound to `127.0.0.1` only · a
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Dependencies 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#quick-start)
 [![Modules 23](https://img.shields.io/badge/modules-23-orange.svg)](#modules)
-[![Platform macOS](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](#quick-start)
+[![Platform macOS · Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey.svg)](#install)
 
 [简体中文](README.md) · **English** · [日本語](README.ja.md) · [Module handbook](https://calvin1-tech.github.io/minirecon/) · [GitHub](https://github.com/Calvin1-tech/minirecon)
 
@@ -71,11 +71,27 @@ Each run writes `reports/*.json` + `.md`; the asset library writes `cache/assets
 - **One-shot workflow**: `flow <URL>` adds session handling, two-account access-control checks (template ID), Swagger/GraphQL/Actuator/JS endpoint discovery, then writes a report draft and a "what you still need to do" list
 - **Methodology page**: the [workflow page](https://calvin1-tech.github.io/minirecon/workflow.html) lays out authorization scope → testing → manual verification → remediation → regression, and how OWASP ZAP / testssl.sh / Nikto fit in
 
+## Install
+
+Requires Python 3.9+. Nothing to `pip install`.
+
+**One command on Linux / macOS** (installs a `minirecon` command)
+
+```bash
+git clone https://github.com/Calvin1-tech/minirecon.git
+cd minirecon && ./install.sh
+minirecon            # starts the console and opens http://127.0.0.1:8764
+```
+
+`install.sh` copies the app to `~/MiniRecon` and links `~/.local/bin/minirecon` (or `/usr/local/bin`); on Linux it also writes a desktop entry. Override with `MINIRECON_HOME=/opt/minirecon ./install.sh` and `MINIRECON_PORT=9000 minirecon`.
+
+**Upgrade**: `cd minirecon && git pull && ./install.sh`.
+
+**Uninstall**: delete `~/MiniRecon`, the `minirecon` link, and `~/Library/Application Support/MiniRecon` (or the Linux desktop entry). Nothing is installed system-wide.
+
 ## Quick start
 
-Requires Python 3.9+. Nothing to install.
-
-**Option 1: desktop icon (recommended)**
+**Option 1: desktop icon (macOS, recommended)**
 
 ```bash
 ./deploy.sh      # sync to ~/MiniRecon

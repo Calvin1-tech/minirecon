@@ -22,7 +22,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Dependencies 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#快速开始)
 [![Modules 23](https://img.shields.io/badge/modules-23-orange.svg)](#模块一览)
-[![Platform macOS](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](#快速开始)
+[![Platform macOS · Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey.svg)](#安装)
 
 **简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [在线模块手册](https://calvin1-tech.github.io/minirecon/) · [GitHub](https://github.com/Calvin1-tech/minirecon)
 
@@ -71,11 +71,31 @@
 - **一键工作流**：`flow <URL>` 在体检之上再自动做登录态、双账号越权（模板 ID）、Swagger/GraphQL/Actuator/JS 接口发现，最后落一份报告草稿 + 「你只需要做这些」的清单
 - **自检流程**：[工作流页](https://calvin1-tech.github.io/minirecon/workflow.html) 把「授权范围 → 检测 → 人工验证 → 修复 → 回归」写成五步，附 OWASP ZAP / testssl.sh / Nikto 的分工（nuclei 因仓库闸门 BLOCK 暂未纳入）
 
-## 快速开始
+## 安装
 
 要求 Python 3.9+，不需要 `pip install` 任何东西。
 
-**方式一：桌面图标（推荐）**
+**Linux / macOS 一键装（装完有 `minirecon` 命令）**
+
+```bash
+git clone https://github.com/Calvin1-tech/minirecon.git
+cd minirecon && ./install.sh
+minirecon            # 起控制台，浏览器自动打开 http://127.0.0.1:8764
+```
+
+`install.sh` 会拷到 `~/MiniRecon`，并在 `~/.local/bin`（或 `/usr/local/bin`）建一个 `minirecon` 软链；Linux 还会写一个桌面条目。自定义位置用 `MINIRECON_HOME=/opt/minirecon ./install.sh`，自定义端口用 `MINIRECON_PORT=9000 minirecon`。
+
+**升级**
+
+```bash
+cd minirecon && git pull && ./install.sh      # 覆盖 ~/MiniRecon 的旧代码
+```
+
+**卸载**：删 `~/MiniRecon`、`~/.local/bin/minirecon`、`~/Library/Application Support/MiniRecon`（或 Linux 的 `~/.local/share/applications/minirecon.desktop`）即可，没有系统级改动。
+
+## 快速开始
+
+**方式一：桌面图标（macOS，推荐）**
 
 ```bash
 ./deploy.sh      # 同步到 ~/MiniRecon

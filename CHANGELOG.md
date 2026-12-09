@@ -1,5 +1,15 @@
 # 更新日志
 
+## 1.0.0 — 2026-12-09
+
+**v1.0 的承诺：命令名、参数、报告 JSON 字段从此向后兼容。**
+
+- **Linux 支持**：新增 `install.sh`（一键装到 `~/MiniRecon` + `~/.local/bin/minirecon`，Linux 额外写桌面条目）和 `launcher.sh`（macOS/Linux 通用；支持 `MINIRECON_HOME` / `MINIRECON_PORT`）；README 增加安装 / 升级 / 卸载三节，平台徽章改为 macOS · Linux。
+- **控制台补齐**：目录爆破可填自定义词表；资产库支持 diff / trend / search / list 四种动作；批量上限从 50 提到 200。
+- **真实目标验证**：`shodan self` 与 `fingerprint` 在真实公网跑通；修掉 `tlsconf` 在 example.com 上误报「不支持 TLS 1.3」的问题——TLS 1.2/1.3 判拒绝时先复测一次，仍拒才报 high；TLS 1.0/1.1 无响应归入「跳过」而不是「服务端不支持」。
+- CI 增加 `bash -n` 与 Linux 安装冒烟（临时 HOME）。
+- selftest 35 PASS / 0 FAIL。
+
 ## 0.12.0 — 2026-12-09
 
 - **审计报告加时间线**：`audit` 逐阶段记录（DNS、Banner、证书、泄露、重定向、CORS、目录、XSS、SQLi…）起始偏移、条数、耗时；某一步跳过或失败也记一行，报告里一眼看出哪一步慢、哪一步出问题。

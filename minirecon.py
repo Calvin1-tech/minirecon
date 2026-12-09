@@ -52,7 +52,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "0.12.0"
+VERSION = "1.0.0"
 BASE_DIR = Path(__file__).resolve().parent
 REPORT_DIR = BASE_DIR / "reports"
 LAB_APP = BASE_DIR / "lab" / "app.py"
@@ -2382,13 +2382,20 @@ def tls_config(host: str, port: int = 443, timeout: float = 15.0) -> list:
     findings, skipped = [], []
     for flag, label in TLS_CHECKS:
         state, _output = _openssl_probe(host, port, [flag], timeout)
+        # 握手偶尔会被对端限流/抖动打回；TLS 1.2 / 1.3 判定前先复测一次，避免误报「不支持」
+        if state == "rejected" and label in ("TLS 1.2", "TLS 1.3"):
+            state, _output = _openssl_probe(host, port, [flag], timeout)
         if state == "local-unsupported":
             skipped.append(label)
+            continue
+        if state == "timeout" and label in ("TLS 1.0", "TLS 1.1"):
+            skipped.append(f"{label}（无响应）")
             continue
         if state != "ok":
             if label in ("TLS 1.2", "TLS 1.3"):
                 findings.append({"type": "tls-missing", "severity": "high",
-                                 "title": f"不支持 {label}", "detail": "服务端拒绝了握手，建议升级配置"})
+                                 "title": f"不支持 {label}",
+                                 "detail": "两次握手都被拒绝（非超时），建议升级配置"})
             continue
         if label in ("TLS 1.0", "TLS 1.1"):
             findings.append({"type": "tls-legacy", "severity": "medium",

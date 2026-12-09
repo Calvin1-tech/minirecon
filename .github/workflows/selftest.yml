@@ -35,7 +35,17 @@ jobs:
           python-version: ${{ matrix.python }}
 
       - name: 语法检查（零依赖，不需要装包）
-        run: python -m py_compile minirecon.py web.py selftest.py lab/app.py docs/build-docs.py
+        run: |
+          python -m py_compile minirecon.py web.py selftest.py lab/app.py docs/build-docs.py
+          bash -n launcher.sh install.sh deploy.sh build-app.sh
+
+      - name: 安装脚本冒烟（临时 HOME，不碰真实环境）
+        if: runner.os == 'Linux'
+        run: |
+          TMPHOME="$(mktemp -d)"
+          HOME="$TMPHOME" MINIRECON_HOME="$TMPHOME/MiniRecon" ./install.sh
+          test -x "$TMPHOME/.local/bin/minirecon"
+          test -f "$TMPHOME/MiniRecon/minirecon.py"
 
       - name: 版本与帮助
         run: |
