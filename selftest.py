@@ -121,6 +121,32 @@ def main() -> int:
                 print(f"FAIL {name}: 期望 {expected}，实际 {kinds}")
                 failed += 1
 
+        # 内置词表与 CVE 粗筛
+        sys.path.insert(0, str(BASE))
+        import minirecon as mk  # noqa: E402  （自测里按需导入，避免顶层耗时）
+
+        if len(mk.DIR_WORDLIST) >= 1000 and len(mk.SUBDOMAIN_WORDS) >= 200:
+            print(f"PASS wordlists: dir {len(mk.DIR_WORDLIST)} 条 / sub {len(mk.SUBDOMAIN_WORDS)} 条")
+        else:
+            print(f"FAIL wordlists: dir {len(mk.DIR_WORDLIST)} / sub {len(mk.SUBDOMAIN_WORDS)}")
+            failed += 1
+
+        gen = subprocess.run([PY, str(BASE / "tools" / "gen-wordlists.py"), "--check"],
+                             capture_output=True, text=True)
+        if gen.returncode == 0:
+            print("PASS wordlist-sync: 词表与生成器一致")
+        else:
+            print(f"FAIL wordlist-sync: {(gen.stdout or gen.stderr)[-200:]}")
+            failed += 1
+
+        hit = mk.cve_hints("nginx/1.18.0")
+        miss = mk.cve_hints("nginx/1.25.3")
+        if hit and not miss:
+            print(f"PASS cve-hints: {hit[0]['cve']} 命中，新版本不误报")
+        else:
+            print(f"FAIL cve-hints: hit={hit} miss={miss}")
+            failed += 1
+
         # 目录爆破必须能找到靶场故意留的 /admin
         data = parse(run(["dirb", f"http://127.0.0.1:{PORT}/", "--json"]))
         found = [item.get("url", "") for item in (data or {}).get("findings", [])]

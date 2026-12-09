@@ -52,7 +52,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+
+# 内置数据（词表、CVE 规则）与脚本同目录
+_DATA_DIR = Path(__file__).resolve().parent / "data"
 BASE_DIR = Path(__file__).resolve().parent
 REPORT_DIR = BASE_DIR / "reports"
 LAB_APP = BASE_DIR / "lab" / "app.py"
@@ -374,6 +377,72 @@ def scan_ports(host: str, ports: list, timeout: float) -> list:
     return sorted(open_ports)
 
 
+# ---------------------------------------------------------------- CVE 版本粗筛
+
+def _parse_version(text: str) -> tuple:
+    parts = []
+    for piece in text.replace("p", ".").replace("-", ".").split("."):
+        digits = "".join(ch for ch in piece if ch.isdigit())
+        if digits:
+            parts.append(int(digits))
+    return tuple(parts)
+
+
+def _version_in_range(version: tuple, rule: dict) -> bool:
+    if not version:
+        return False
+    equal = [tuple(_parse_version(v)) for v in rule.get("eq", [])]
+    if equal:
+        return version in equal
+    low = _parse_version(rule.get("min", "0"))
+    high = _parse_version(rule.get("max", "9999"))
+    return low < version < high if low else version < high
+
+
+def _load_cve_rules() -> list:
+    path = _DATA_DIR / "cve-fingerprints.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    rules = data.get("rules", [])
+    return [rule for rule in rules if rule.get("pattern") and rule.get("cve")]
+
+
+CVE_RULES = _load_cve_rules()
+
+
+def cve_hints(*texts: str) -> list:
+    """按版本号粗筛已知 CVE；只做提示，不做利用验证。"""
+    blob = " ".join(text for text in texts if text)
+    if not blob or not CVE_RULES:
+        return []
+    findings = []
+    seen = set()
+    for rule in CVE_RULES:
+        match = re.search(rule["pattern"], blob, re.IGNORECASE)
+        if not match:
+            continue
+        version_text = next((group for group in match.groups() if group), match.group(0))
+        version = _parse_version(version_text)
+        if not _version_in_range(version, rule):
+            continue
+        key = (rule["product"], rule["cve"])
+        if key in seen:
+            continue
+        seen.add(key)
+        findings.append({
+            "type": "cve-hint",
+            "severity": rule.get("severity", "medium"),
+            "title": f"疑似 {rule['product']} {version_text} 命中 {rule['cve']}",
+            "detail": f"{rule.get('summary', '')}（版本粗筛，未验证）",
+            "product": rule["product"],
+            "version": version_text,
+            "cve": rule["cve"],
+        })
+    return findings
+
+
 def fingerprint(url: str, timeout: float = 8.0) -> tuple[dict, list]:
     """HTTP 指纹 + 缺失安全头，返回 (info, findings)。"""
     info = {"url": url}
@@ -401,6 +470,15 @@ def fingerprint(url: str, timeout: float = 8.0) -> tuple[dict, list]:
     if url.lower().startswith("https") and "strict-transport-security" not in lowered:
         missing.append("HSTS")
     info["missing_headers"] = missing
+    body_text = (response.body if isinstance(response.body, str)
+                 else response.body.decode("utf-8", "ignore"))[:65536]
+    cve_findings = cve_hints(
+        _header(response, "server"),
+        _header(response, "x-powered-by"),
+        " ".join(info.get("hints") or []),
+        body_text,
+    )
+    findings.extend(cve_findings)
     if missing:
         findings.append({
             "type": "missing-security-header",
@@ -1589,7 +1667,7 @@ def cmd_assets(args) -> None:
 
 # ---------------------------------------------------------------- Web 探测 / 小工具
 
-DIR_WORDLIST = [
+_DIR_WORDLIST_INLINE = [
     # 后台 / 管理入口
     "admin", "admin/", "admin/login", "administrator", "manage", "management", "console",
     "dashboard", "login", "signin", "sign-in", "auth", "sso", "portal", "panel", "cpanel",
@@ -1650,6 +1728,20 @@ DIR_WORDLIST = [
     "cgi-bin/", "cgi-bin/test.cgi", "shell.php", "cmd.php", "eval.php", "up.php",
     "webshell.php", "1.php", "test.jsp", "test.aspx", "test.action", "struts/",
 ]
+
+# 内置词表放在 data/ 下，由 tools/gen-wordlists.py 生成；缺文件时回落到代码里的旧清单。
+def load_embedded_wordlist(name: str) -> list:
+    """读 data/<name>（一行一个，# 注释与空行忽略）；读不到返回空列表。"""
+    path = _DATA_DIR / name
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return [line.strip() for line in text.splitlines()
+            if line.strip() and not line.lstrip().startswith("#")]
+
+
+DIR_WORDLIST = load_embedded_wordlist("dir.txt") or _DIR_WORDLIST_INLINE
 
 
 def _header(response: HttpResult, name: str) -> str:
@@ -2152,7 +2244,7 @@ def net_diag(action: str, host: str) -> tuple[list, str]:
 
 # ---------------------------------------------------------------- 深度侦察
 
-SUBDOMAIN_WORDS = [
+_SUBDOMAIN_WORDS_INLINE = [
     # 基础 / 主站
     "www", "m", "mobile", "wap", "web", "app", "apps", "api", "api2", "apis", "rest",
     "static", "cdn", "img", "images", "assets", "media", "video", "download", "dl",
@@ -2205,6 +2297,8 @@ SUBDOMAIN_WORDS = [
     "vpn2", "ssl", "cert", "ca", "pki", "ocsp", "crl",
     "mail2", "smtp2", "mx1", "mx2", "imap2", "pop3", "exchange", "owa",
 ]
+
+SUBDOMAIN_WORDS = load_embedded_wordlist("subdomains.txt") or _SUBDOMAIN_WORDS_INLINE
 
 SENSITIVE_SUBDOMAINS = {
     "admin", "vpn", "sso", "jenkins", "gitlab", "db", "mysql", "redis",
@@ -4094,7 +4188,7 @@ def build_parser() -> argparse.ArgumentParser:
     dirb.add_argument("url", nargs="?", help="目标 URL；用 -f 时可省略")
     dirb.add_argument("--timeout", type=float, default=6.0)
     dirb.add_argument("--threads", type=int, default=16)
-    dirb.add_argument("--wordlist", help="自定义词表文件（一行一个，# 开头忽略）")
+    dirb.add_argument("-w", "--wordlist", help="自定义词表文件（一行一个，# 开头忽略）")
     dirb.add_argument("--authorized", action="store_true")
     dirb.add_argument("--yes", action="store_true")
     dirb.add_argument("--json", action="store_true")
@@ -4160,7 +4254,7 @@ def build_parser() -> argparse.ArgumentParser:
     subdomain.add_argument("domain", help="根域名，如 example.com")
     subdomain.add_argument("--timeout", type=float, default=2.0, help="单次解析超时秒数")
     subdomain.add_argument("--threads", type=int, default=16)
-    subdomain.add_argument("--wordlist", help="自定义子域词表文件（一行一个）")
+    subdomain.add_argument("-w", "--wordlist", help="自定义子域词表文件（一行一个）")
     subdomain.add_argument("--authorized", action="store_true", help="声明对公网目标有授权")
     subdomain.add_argument("--yes", action="store_true", help="跳过交互确认（仍须 --authorized）")
     subdomain.add_argument("--json", action="store_true", help="stdout 输出 JSON")

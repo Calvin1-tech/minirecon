@@ -19,7 +19,7 @@ import html
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-VERSION = "v1.0.0"
+VERSION = "v1.1.0"
 GENERATED = "2026-12-09"
 
 GROUPS = ["侦察", "Web 探测", "注入", "工具箱"]
@@ -94,6 +94,7 @@ M(
     why=[
         "它比端口扫描快：不扫端口，只发一个 GET，适合先确认「这个站活着吗、是什么站、有没有明显配置问题」。",
         "技术栈线索（Server、X-Powered-By、Cookie 名）只是提示，别当结论；但缺失安全头是能直接截图给开发看的证据。",
+        "响应头 / 页面里出现可识别的版本号时，会拿离线 CVE 规则做一次粗筛（<code>data/cve-fingerprints.json</code>）：只说明「这个版本落在已知受影响区间」，不做利用验证。",
     ],
     fields=[
         F("目标 URL", "http://127.0.0.1:8765/", "带 scheme 的完整 URL；跟不跟跳转由程序默认行为决定，先看状态码。", "位置参数"),
@@ -455,7 +456,7 @@ M(
         ("没有命中", "info：内置 348 个词没扫到；用 <code>--wordlist</code> 换更大字典，或先手工看页面源码里的链接。"),
     ],
     pits=[
-        "内置词表 348 个，不递归、不解析页面链接；要全量就看 <code>--wordlist</code> 挂 seclists，或换 ffuf / dirsearch。",
+        "内置词表 1340 个（<code>tools/gen-wordlists.py</code> 生成，可审查、可重跑），不递归、不解析页面链接；要全量就看 <code>--wordlist</code> 挂 seclists，或换 ffuf / dirsearch。",
         "软 404 判定是启发式：状态相同且长度接近就当假阳性，动态页面可能误伤。",
         "每次请求都会进目标日志；公网目标需 <code>--authorized</code>（控制台勾授权）。",
     ],

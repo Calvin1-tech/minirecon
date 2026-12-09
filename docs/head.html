@@ -9,7 +9,7 @@
 <body>
 <header class="top">
   <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
-  <span class="ver">v1.0.0 · 授权测试控制台</span>
+  <span class="ver">v1.1.0 · 授权测试控制台</span>
   <nav class="links">
     <a href="index.html">总览</a>
     <a href="workflow.html">自检流程</a>
@@ -78,7 +78,7 @@
 <h1><span class="h1tag">head</span>HTTP 指纹</h1>
 <div class="pills"><span class="pill">侦察</span><span class="pill ok">本地免授权</span><span class="pill warn">公网需授权</span></div>
 <p class="lead">只看一个 URL 的 HTTP 层：状态码、耗时、响应体大小、标题、技术栈线索、响应头、缺哪些安全头。</p>
-<p>它比端口扫描快：不扫端口，只发一个 GET，适合先确认「这个站活着吗、是什么站、有没有明显配置问题」。</p><p>技术栈线索（Server、X-Powered-By、Cookie 名）只是提示，别当结论；但缺失安全头是能直接截图给开发看的证据。</p>
+<p>它比端口扫描快：不扫端口，只发一个 GET，适合先确认「这个站活着吗、是什么站、有没有明显配置问题」。</p><p>技术栈线索（Server、X-Powered-By、Cookie 名）只是提示，别当结论；但缺失安全头是能直接截图给开发看的证据。</p><p>响应头 / 页面里出现可识别的版本号时，会拿离线 CVE 规则做一次粗筛（<code>data/cve-fingerprints.json</code>）：只说明「这个版本落在已知受影响区间」，不做利用验证。</p>
 
 <h2>字段怎么填</h2>
 <div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>目标 URL</td><td class="mono">http://127.0.0.1:8765/</td><td>带 scheme 的完整 URL；跟不跟跳转由程序默认行为决定，先看状态码。</td><td class="mono">位置参数</td></tr><tr><td>超时（秒）</td><td class="mono">8</td><td>公网站点偶尔慢，8 秒够；内网可以 3。</td><td class="mono">--timeout</td></tr></tbody></table></div>
@@ -92,7 +92,7 @@
 <div class="rel"><a href="tls.html"><span>tls</span>SSL 证书</a><a href="dir.html"><span>dir</span>目录爆破</a></div>
 
     </main>
-    <footer class="foot">MiniRecon v1.0.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+    <footer class="foot">MiniRecon v1.1.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
   </div>
 </div>
 <script src="assets/docs.js"></script>
