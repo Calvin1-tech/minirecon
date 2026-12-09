@@ -256,6 +256,10 @@ python3 selftest.py
 - [ ] **v0.8** Docker 镜像：`docker run` 即用
 - [ ] 控制台界面 i18n（中 / 英切换）
 
+## 更新日志
+
+见 [CHANGELOG.md](CHANGELOG.md)。
+
 ## 参与
 
 - 发现工具自身的漏洞：按 [SECURITY.md](SECURITY.md) 私下报告，别开公开 issue。

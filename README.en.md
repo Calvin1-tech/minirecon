@@ -254,6 +254,10 @@ Starts a temporary lab (8799) and console (8798) and runs 30 checks: JSON assert
 - [ ] **v0.8** Docker image: `docker run` and go
 - [ ] Console i18n (Chinese / English switch)
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## Contributing
 
 - Found a vulnerability in the tool itself: report privately per [SECURITY.md](SECURITY.md), not in a public issue.
