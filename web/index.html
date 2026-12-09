@@ -291,7 +291,7 @@ const MODULES = {
   scan: {group:"侦察", name:"端口扫描", tag:"port", auth:true,
     desc:"TCP connect 扫端口；目标是 http(s) 时会顺手抓 HTTP 指纹和缺失的安全头。",
     fields:[
-      {n:"target", l:"目标", v:"127.0.0.1:8765", ph:"IP、域名或 URL，如 127.0.0.1:8765", req:true},
+      {n:"target", l:"目标", v:"127.0.0.1:8765", ph:"IP、域名或 URL；多个用逗号分隔，如 127.0.0.1:8765, 127.0.0.1:8799", req:true},
       {n:"ports", l:"端口", v:"", ph:"留空=常见端口；也可 80,443,8000-8100"},
       {n:"timeout", l:"单口超时（秒）", v:"1", type:"number"}
     ]},
@@ -330,7 +330,7 @@ const MODULES = {
     fields:[{n:"host", l:"目标", v:"127.0.0.1", ph:"IP 或域名", req:true}]},
   dirb: {group:"Web 探测", name:"目录爆破", tag:"dir", auth:true,
     desc:"用内置字典探测后台、备份、配置、.git 等常见路径，带软 404 过滤。",
-    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/", req:true},
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/", ph:"多个用逗号分隔", req:true},
             {n:"timeout", l:"单请求超时（秒）", v:"6", type:"number"}]},
   ssl: {group:"Web 探测", name:"SSL 证书", tag:"tls", auth:false,
     desc:"读取证书主体、签发者、有效期和 SHA256 指纹，顺带算是否快过期。",
@@ -338,7 +338,7 @@ const MODULES = {
             {n:"port", l:"端口", v:"443", type:"number"}]},
   xss: {group:"Web 探测", name:"XSS 反射", tag:"refl", auth:true,
     desc:"往查询参数和表单字段注入唯一标记，看是否被原样反射（反射型 XSS 的第一步）。",
-    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/reflect?q=hello", req:true},
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/reflect?q=hello", ph:"多个用逗号分隔", req:true},
             {n:"timeout", l:"超时（秒）", v:"8", type:"number"}]},
   cors: {group:"Web 探测", name:"CORS 检测", tag:"cors", auth:true,
     desc:"发一个带自定义 Origin 的请求，看服务端是否反射来源、是否允许携带凭证。",
@@ -635,7 +635,7 @@ function render(data) {
   const body = cards.map(c => {
     const detail = String(c.detail || "");
     const cls = detail.includes("\n") ? "cd pre" : "cd";
-    const meta = Object.entries(c.meta || {}).filter(([k]) => k !== "target");
+    const meta = Object.entries(c.meta || {});
     return `<article class="card ${esc(c.severity || "info")}" style="animation-delay:${Math.min(120, cards.indexOf(c) * 24)}ms">
       <div class="ct"><span class="sev">${esc(sevLabel(c.severity) || "信息")}</span><b>${esc(c.title)}</b></div>
       ${detail ? `<p class="${cls}">${esc(detail)}</p>` : ""}

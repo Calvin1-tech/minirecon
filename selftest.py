@@ -269,6 +269,22 @@ def main() -> int:
                     print(f"FAIL web-api: {str(result)[:200]}")
                     failed += 1
 
+                # 控制台批量：逗号分隔多个目标要合并成一份结果
+                request = urllib.request.Request(
+                    f"http://127.0.0.1:{WEB_PORT}/api/run",
+                    data=json.dumps({"module": "scan",
+                                     "params": {"target": "127.0.0.1:8765, 127.0.0.1:8799",
+                                                "ports": "8765,8799", "timeout": 1}}).encode(),
+                    headers={"Content-Type": "application/json", "X-MiniRecon": "1"},
+                )
+                result = json.loads(urllib.request.urlopen(request, timeout=60).read())
+                summary = result.get("summary") or ""
+                if result.get("ok") and "个目标" in summary:
+                    print(f"PASS web-api-batch: {summary}")
+                else:
+                    print(f"FAIL web-api-batch: {str(result)[:200]}")
+                    failed += 1
+
                 # 公网目标未勾选授权，API 必须拒绝
                 request = urllib.request.Request(
                     f"http://127.0.0.1:{WEB_PORT}/api/run",

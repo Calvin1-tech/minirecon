@@ -441,6 +441,63 @@ MODULES = {
 }
 
 
+BATCHABLE_WEB = {"scan", "fingerprint", "dirb", "leak", "xss", "cors"}
+
+
+def _split_targets(value: str) -> list:
+    """控制台批量：换行或英文逗号分隔多个目标。"""
+    parts = []
+    for chunk in str(value or "").replace("，", ",").splitlines():
+        for piece in chunk.split(","):
+            piece = piece.strip()
+            if piece:
+                parts.append(piece)
+    return parts
+
+
+def run_module_batch(module: str, params: dict) -> dict | None:
+    """多目标时逐个跑、汇总成一份结果；单目标返回 None 交给普通路径。"""
+    if module not in BATCHABLE_WEB:
+        return None
+    key, raw = None, ""
+    for name, value in params.items():
+        if isinstance(value, str) and len(_split_targets(value)) > 1:
+            key, raw = name, value
+            break
+    if not key:
+        return None
+    targets = _split_targets(raw)[:50]
+    started = time.time()
+    cards, texts, failed = [], [], []
+    for index, target in enumerate(targets, 1):
+        sub = dict(params)
+        sub[key] = target
+        try:
+            result = run_module(module, sub)
+        except SystemExit as exc:
+            failed.append(f"{target}: {exc}")
+            continue
+        except Exception as exc:  # 单个目标失败不拖垮整批
+            failed.append(f"{target}: {type(exc).__name__}: {exc}")
+            continue
+        for card in result.get("cards") or []:
+            card = dict(card)
+            meta = dict(card.get("meta") or {})
+            meta["target"] = target
+            card["meta"] = meta
+            cards.append(card)
+        texts.append(f"=== {target} ===\n{result.get('summary') or ''}\n{result.get('text') or ''}".strip())
+    high = sum(1 for card in cards if card.get("severity") == "high")
+    summary = f"{len(targets)} 个目标：共 {len(cards)} 条"
+    if high:
+        summary += f"，高危 {high}"
+    if failed:
+        summary += f"，{len(failed)} 个目标失败"
+    return {"target": f"{len(targets)} 个目标", "summary": summary, "cards": cards[:400],
+            "text": "\n\n".join(texts), "ok": True, "module": module,
+            "elapsed": round(time.time() - started, 2), "failed": failed}
+
+
 def run_module(module: str, params: dict) -> dict:
     started = time.time()
     if module == "dns":
@@ -589,7 +646,7 @@ class Handler(BaseHTTPRequestHandler):
         module = payload.get("module", "")
         params = payload.get("params") or {}
         try:
-            result = run_module(module, params)
+            result = run_module_batch(module, params) or run_module(module, params)
         except SystemExit as exc:
             return self._json(200, {"ok": False, "module": module, "summary": str(exc),
                                     "cards": [], "text": "", "elapsed": 0})

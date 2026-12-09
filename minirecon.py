@@ -52,7 +52,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "0.10.0"
+VERSION = "0.11.0"
 BASE_DIR = Path(__file__).resolve().parent
 REPORT_DIR = BASE_DIR / "reports"
 LAB_APP = BASE_DIR / "lab" / "app.py"

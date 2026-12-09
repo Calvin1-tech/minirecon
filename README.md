@@ -204,7 +204,7 @@ python3 minirecon.py lab start|reset [--port 8765]
 - 远端类命令（scan/sqli/dirb/xss/cors/sqlmap/subdomain/leak/redirect/banner/expose）都需要过授权闸门：内网自动放行，公网需 `--authorized`，交互终端还要手输主机名，非交互再加 `--yes`。
 - 报告：每次远端检查都写 `reports/<时间>-<类型>.json`、`.md`，以及一份**样式内联的单文件 `.html`**（可直接发给别人或打印）；`report` 命令可以把旧报告重新渲染 / 直接打开。加 `--lang en`（或 `MINIRECON_LANG=en`）输出英文报告。
 - 双语：控制台右上角 `EN / 中文` 一键切换（记住选择）；报告外壳和发现项文案一起切，术语表在 `i18n.py`。
-- **批量**：`scan`/`head`/`dirb`/`leak`/`tlsconf`/`expose`/`xss`/`cors` 都支持 `-f targets.txt`（一行一个，`#` 注释），跑完产出 `*-batch` 汇总报告（含每个目标一行、总数、高危数）；整批可共用 `--cookie` 和重复的 `--header`。`subdomain` 枚举完会把子域写成 `cache/batch-<域名>.txt`，直接丢给 `scan -f`。
+- **批量**：控制台里目标框直接填多个（逗号或换行分隔，最多 50 个）；命令行 `scan`/`head`/`dirb`/`leak`/`tlsconf`/`expose`/`xss`/`cors` 支持 `-f targets.txt`（一行一个，`#` 注释），跑完产出 `*-batch` 汇总报告（含每个目标一行、总数、高危数）；整批可共用 `--cookie` 和重复的 `--header`。`subdomain` 枚举完会把子域写成 `cache/batch-<域名>.txt`，直接丢给 `scan -f`。
 - 报告新增「修复清单」：按发现类型给「怎么修 + 复现命令」，批量和单目标报告都有。
 
 ## 安全设计（有意为之）
