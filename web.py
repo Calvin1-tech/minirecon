@@ -445,6 +445,17 @@ def _expose(params: dict) -> dict:
             "cards": _cards(findings), "text": ""}
 
 
+def _dash(params: dict) -> dict:
+    overview = mk.assets_overview(int(params.get("limit") or 40))
+    totals = overview["totals"]
+    return {
+        "ok": True,
+        "cards": [],
+        "overview": overview,
+        "summary": f"主机 {totals['hosts']} · 快照 {totals['snapshots']} · 观测 {totals['observations']}",
+    }
+
+
 def _assess(params: dict) -> dict:
     raw = str(params.get("target") or "")
     targets = [part.strip() for part in re.split(r"[,\n]", raw) if part.strip()]
@@ -492,6 +503,7 @@ MODULES = {
     "assets": _assets,
     "audit": _audit,
     "assess": _assess,
+    "dash": _dash,
     "flow": _flow,
 }
 

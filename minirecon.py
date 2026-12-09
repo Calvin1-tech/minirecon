@@ -52,7 +52,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "1.3.1"
+VERSION = "1.4.0"
 
 # 内置数据（词表、CVE 规则）与脚本同目录
 _DATA_DIR = Path(__file__).resolve().parent / "data"
@@ -1455,6 +1455,60 @@ def assets_record(host: str, source: str, observations, conn=None) -> dict:
             conn.close()
 
 
+def assets_overview(limit: int = 40) -> dict:
+    """跨目标的资产总览：每台主机最新快照里的端口/服务分布。"""
+    conn = assets_conn()
+    try:
+        host_count = conn.execute("SELECT COUNT(*) FROM hosts").fetchone()[0]
+        snapshot_count = conn.execute("SELECT COUNT(*) FROM snapshots").fetchone()[0]
+        observation_count = conn.execute("SELECT COUNT(*) FROM observations").fetchone()[0]
+        latest = {
+            row["host"]: (row["sid"], row["last_seen"])
+            for row in conn.execute(
+                """SELECT h.host AS host, h.last_seen AS last_seen,
+                          (SELECT MAX(id) FROM snapshots s WHERE s.host = h.host) AS sid
+                   FROM hosts h ORDER BY h.last_seen DESC LIMIT ?""", (limit,)
+            )
+        }
+        port_stats: dict = {}
+        service_stats: dict = {}
+        rows = []
+        for host, (snapshot_id, last_seen) in latest.items():
+            ports = []
+            if snapshot_id:
+                for record in conn.execute(
+                    "SELECT key, value FROM observations WHERE snapshot_id = ? AND kind = 'port'",
+                    (snapshot_id,),
+                ):
+                    try:
+                        port = int(record["key"])
+                    except (TypeError, ValueError):
+                        continue
+                    service = (record["value"] or "unknown").strip() or "unknown"
+                    ports.append(port)
+                    port_stats.setdefault(port, {"port": port, "service": service, "hosts": 0})
+                    port_stats[port]["hosts"] += 1
+                    service_stats[service] = service_stats.get(service, 0) + 1
+            ports.sort()
+            rows.append({"host": host, "ports": ports, "count": len(ports),
+                         "last_seen": last_seen})
+        top_ports = sorted(port_stats.values(), key=lambda item: (-item["hosts"], item["port"]))[:15]
+        top_services = sorted(
+            ({"service": name, "count": count} for name, count in service_stats.items()),
+            key=lambda item: (-item["count"], item["service"]),
+        )[:10]
+        return {
+            "totals": {"hosts": host_count, "snapshots": snapshot_count,
+                       "observations": observation_count},
+            "rows": rows,
+            "top_ports": top_ports,
+            "top_services": top_services,
+            "generated_at": datetime.now().isoformat(timespec="seconds"),
+        }
+    finally:
+        conn.close()
+
+
 def assets_hosts(limit: int = 50) -> list:
     conn = assets_conn()
     try:
@@ -1643,6 +1697,24 @@ def _assets_auto(host: str, source: str, observations) -> None:
 
 def cmd_assets(args) -> None:
     action = getattr(args, "action", None)
+    if action == "overview":
+        overview = assets_overview(getattr(args, "limit", 40))
+        totals = overview["totals"]
+        _out(f"资产总览  主机 {totals['hosts']} · 快照 {totals['snapshots']} · 观测 {totals['observations']}")
+        if not overview["rows"]:
+            _out("资产库还是空的。跑一次 scan / banner / expose，观测会自动入库。")
+            return
+        _out("")
+        _out(f"  {'端口':<8}{'服务':<14}主机数")
+        for item in overview["top_ports"]:
+            _out(f"  {item['port']:<8}{item['service']:<14}{item['hosts']}")
+        _out("")
+        _out(f"  {'目标':<30}{'开放端口':>6}  端口列表")
+        for row in overview["rows"]:
+            ports = ", ".join(str(port) for port in row["ports"]) or "—"
+            _out(f"  {row['host']:<30}{row['count']:>6}  {ports}")
+        return
+
     if action == "list":
         rows = assets_hosts(args.limit)
         if not rows:
@@ -4376,6 +4448,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     assets = subparsers.add_parser("assets", help="资产库：历史快照与变更 diff（自动入库）")
     assets_sub = assets.add_subparsers(dest="action", required=True, metavar="{list,show,diff,prune}")
+    assets_overview_parser = assets_sub.add_parser("overview", help="跨目标总览：端口/服务分布")
+    assets_overview_parser.add_argument("--limit", type=int, default=40, help="最多列多少台主机")
+    assets_overview_parser.set_defaults(func=cmd_assets, action="overview")
+
     assets_list = assets_sub.add_parser("list", help="列出有快照的目标")
     assets_list.add_argument("--limit", type=int, default=50)
     assets_list.set_defaults(func=cmd_assets)

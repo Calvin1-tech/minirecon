@@ -347,6 +347,21 @@ def main() -> int:
                     print(f"FAIL web-assess: {str(result)[:200]} report={report} served={served}")
                     failed += 1
 
+                # 资产总览：控制台仪表盘接口返回 totals / rows / top_ports
+                request = urllib.request.Request(
+                    f"http://127.0.0.1:{WEB_PORT}/api/run",
+                    data=json.dumps({"module": "dash", "params": {}}).encode(),
+                    headers={"Content-Type": "application/json", "X-MiniRecon": "1"},
+                )
+                result = json.loads(urllib.request.urlopen(request, timeout=30).read())
+                overview = result.get("overview") or {}
+                if result.get("ok") and overview.get("totals") and overview.get("rows"):
+                    ports = len(overview.get("top_ports") or [])
+                    print(f"PASS dash: 资产总览返回 {overview['totals']['hosts']} 台主机 / {ports} 个端口")
+                else:
+                    print(f"FAIL dash: {str(result)[:200]}")
+                    failed += 1
+
                 # 公网目标未勾选授权，API 必须拒绝
                 request = urllib.request.Request(
                     f"http://127.0.0.1:{WEB_PORT}/api/run",

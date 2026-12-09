@@ -142,6 +142,26 @@ main{padding:26px 34px 60px;max-width:1100px;width:100%}
   font-size:13px;
 }
 .empty b{color:var(--muted);font-weight:600}
+.dash{display:grid;gap:18px}
+.dash h3{margin:4px 0 0;font-size:13px;color:var(--muted);font-weight:600}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stats>div{flex:1 1 140px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stats b{display:block;font-size:26px;letter-spacing:-.02em}
+.stats span{color:var(--muted);font-size:12px}
+.bars{display:grid;gap:6px}
+.prow{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.prow .pl{width:52px;color:var(--muted);font-variant-numeric:tabular-nums}
+.prow .pv{height:8px;background:var(--accent);border-radius:4px;min-width:4px;opacity:.85}
+.prow .pn{width:26px;text-align:right;font-variant-numeric:tabular-nums}
+.prow .ps{color:var(--muted)}
+.ttable{width:100%;border-collapse:collapse;font-size:13px}
+.ttable th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ttable td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ttable td.num{text-align:right;font-variant-numeric:tabular-nums}
+.ports{display:flex;flex-wrap:wrap;gap:4px}
+.port{font-size:11.5px;padding:1px 6px;border-radius:5px;background:var(--chip);color:var(--text)}
+.rep{display:inline-block;margin:-2px 0 12px;font-size:12.5px;color:var(--accent);text-decoration:none;border-bottom:1px dashed var(--accent);padding-bottom:1px}
+.rep:hover{opacity:.8}
 .rhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 12px}
 .state{font:600 11px/1 var(--mono);padding:6px 9px;border-radius:6px;letter-spacing:.04em}
 .state.ok{color:var(--accent);background:rgba(47,227,161,.10);border:1px solid rgba(47,227,161,.25)}
@@ -288,6 +308,9 @@ main{padding:26px 34px 60px;max-width:1100px;width:100%}
 
 <script>
 const MODULES = {
+  dash: {group:"侦察", name:"资产总览", tag:"dash", auth:false,
+    desc:"跨目标看资产库：主机数、开放端口与服务的分布、每台机器最近一次观测。数据来自本地 SQLite，不发包。",
+    fields:[{n:"limit", l:"最多列出（台）", v:"40", type:"number"}]},
   scan: {group:"侦察", name:"端口扫描", tag:"port", auth:true,
     desc:"TCP connect 扫端口；目标是 http(s) 时会顺手抓 HTTP 指纹和缺失的安全头。",
     fields:[
@@ -439,6 +462,7 @@ const EN_UI = {
 };
 
 const EN_MODULES = {
+  dash:{name:"Asset overview", desc:"Cross-target view of the local asset DB: hosts, port/service distribution, latest observation per host. Reads SQLite only."},
   scan:{name:"Port scan", desc:"TCP connect scan; for http(s) targets it also grabs the HTTP fingerprint and missing security headers."},
   fingerprint:{name:"HTTP fingerprint", desc:"Status code, title, response headers, tech-stack clues and missing security headers."},
   dns:{name:"DNS lookup", desc:"A / AAAA / reverse lookup. Public domains need no authorization tick."},
@@ -638,6 +662,32 @@ function flash(msg) {
   r.innerHTML = `<div class="empty">${esc(msg)}</div>`;
 }
 
+function renderOverview(ov) {
+  const totals = ov.totals || {};
+  const rows = ov.rows || [];
+  const ports = ov.top_ports || [];
+  const max = Math.max(1, ...ports.map(p => p.hosts));
+  const bars = ports.map(p => `<div class="prow">
+    <span class="pl">${p.port}</span>
+    <span class="pv" style="width:${(p.hosts / max * 100).toFixed(1)}%"></span>
+    <span class="pn">${p.hosts}</span>
+    <span class="ps">${esc(p.service)}</span>
+  </div>`).join("");
+  const services = (ov.top_services || []).map(x => `<span class="pill">${esc(x.service)} × ${x.count}</span>`).join("");
+  const hosts = rows.map(r => `<tr><td><code>${esc(r.host)}</code></td><td class="num">${r.count}</td><td class="ports">${r.ports.length ? r.ports.map(x => `<span class="port">${x}</span>`).join("") : "—"}</td><td>${esc(r.last_seen || "")}</td></tr>`).join("");
+  return `<section class="dash">
+    <div class="stats">
+      <div><b>${totals.hosts || 0}</b><span>${en() ? "hosts" : "主机"}</span></div>
+      <div><b>${totals.snapshots || 0}</b><span>${en() ? "snapshots" : "快照"}</span></div>
+      <div><b>${totals.observations || 0}</b><span>${en() ? "observations" : "观测"}</span></div>
+    </div>
+    ${ports.length ? `<h3>${en() ? "Ports" : "端口分布"}</h3><div class="bars">${bars}</div>` : ""}
+    ${services ? `<h3>${en() ? "Services" : "服务分布"}</h3><div class="pills">${services}</div>` : ""}
+    ${hosts ? `<h3>${en() ? "Hosts" : "主机"}</h3><table class="ttable"><tr><th>${en() ? "Host" : "目标"}</th><th>${en() ? "Open" : "开放端口"}</th><th>${en() ? "Ports" : "端口列表"}</th><th>${en() ? "Last seen" : "最后活动"}</th></tr>${hosts}</table>` : ""}
+    ${(!ports.length && !hosts) ? `<div class="empty">${en() ? "The asset DB is empty. Run a scan first." : "资产库还是空的。先跑一次扫描。"}</div>` : ""}
+  </section>`;
+}
+
 function render(data) {
   const cards = (data.cards || []).slice().sort((a, b) => (SEV_RANK[a.severity] ?? 9) - (SEV_RANK[b.severity] ?? 9));
   const head = `<div class="rhead">
@@ -660,9 +710,10 @@ function render(data) {
     </article>`;
   }).join("");
   const text = data.text ? `<pre class="term">${esc(data.text)}</pre>` : "";
-  const none = (!cards.length && !data.text)
+  const none = (!cards.length && !data.text && !data.overview)
     ? `<div class="empty">${en() ? EN_UI.none : "没有发现明显问题。"}</div>` : "";
-  $("result").innerHTML = head + rep + body + text + none;
+  const dash = data.overview ? renderOverview(data.overview) : "";
+  $("result").innerHTML = head + rep + dash + body + text + none;
 }
 
 // ---------- 历史 ----------

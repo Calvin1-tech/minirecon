@@ -19,7 +19,7 @@ import html
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-VERSION = "v1.3.1"
+VERSION = "v1.4.0"
 GENERATED = "2026-12-09"
 
 GROUPS = ["侦察", "Web 探测", "注入", "工具箱"]
@@ -391,7 +391,7 @@ M(
            "先打印两张快照的编号、时间、来源，再按 <code>+ 新增 / - 消失 / ~ 变化</code> 列出差异；两次完全一致时输出「两次快照完全一致」。"),
         EX("列出所有有快照的目标",
            [("目标", "（命令行）")],
-           "python3 minirecon.py assets list",
+           "python3 minirecon.py assets overview",
            "表格列出目标、快照数、最近一张快照的观测数、最后活动时间。"),
         EX("跨目标搜一个端口 / 服务",
            [("目标", "（命令行）")],
