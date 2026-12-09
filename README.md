@@ -71,6 +71,12 @@
 - **一键工作流**：`flow <URL>` 在体检之上再自动做登录态、双账号越权（模板 ID）、Swagger/GraphQL/Actuator/JS 接口发现，最后落一份报告草稿 + 「你只需要做这些」的清单
 - **自检流程**：[工作流页](https://calvin1-tech.github.io/minirecon/workflow.html) 把「授权范围 → 检测 → 人工验证 → 修复 → 回归」写成五步，附 OWASP ZAP / testssl.sh / Nikto 的分工（nuclei 因仓库闸门 BLOCK 暂未纳入）
 
+## 项目全貌
+
+![MiniRecon 全貌：入口层 → 23 个模块 → 报告与资产库](docs/images/overview.png)
+
+四层结构：**入口**（终端命令 / 控制台 / 安装脚本）→ **23 个模块**（侦察 9、Web 探测 7、注入 2、编排 2）→ **共享内核**（HTTP 客户端、授权闸门、报告引擎、资产库、时间线、批量）→ **产物**（JSON/MD/HTML 报告、SQLite 快照、离线手册）。全程零第三方依赖。
+
 ## 安装
 
 要求 Python 3.9+，不需要 `pip install` 任何东西。
