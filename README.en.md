@@ -57,7 +57,7 @@ Not a distribution, no kernel changes, no bundled Kali toolset. It is a **zero-d
 ```
 ┌────────────┐  HTTP   ┌────────────┐  calls   ┌───────────────┐
 │  browser   │ ──────▶ │  web.py    │ ───────▶ │ minirecon.py  │
-│  console   │ ◀────── │ 127.0.0.1  │ ◀─────── │  23 modules   │
+│  console   │ ◀────── │ 127.0.0.1  │ ◀─────── │  24 modules   │
 └────────────┘  JSON   └────────────┘          └───────────────┘
 ```
 

@@ -203,6 +203,21 @@ def main() -> int:
             print(f"FAIL report-html: exit {proc.returncode} sample={sample}")
             failed += 1
 
+        # 一次评估：多目标合成一份 HTML（带按目标汇总与严重度分布）
+        proc = run(["assess", "127.0.0.1:8765", "127.0.0.1:8799", "--timeout", "3"])
+        html = None
+        for path in sorted((BASE / "reports").glob("*-assessment.html")):
+            text = path.read_text(encoding="utf-8")
+            if "按目标汇总" in text and "seg-high" in text:
+                html = path
+        if proc.returncode == 0 and html is not None:
+            body = html.read_text(encoding="utf-8")
+            rows = body.count("<tr>")
+            print(f"PASS assess: 汇总报告含按目标汇总（{rows} 行）")
+        else:
+            print(f"FAIL assess: exit {proc.returncode} html={html} stderr={proc.stderr[-200:]!r}")
+            failed += 1
+
         # 英文报告：--lang en 生成的文件里外壳和发现项都该是英文
         proc = run(["report", "--all", "--lang", "en"])
         en_ok = False

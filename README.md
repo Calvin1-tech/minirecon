@@ -57,7 +57,7 @@
 ```
 ┌────────────┐  HTTP   ┌────────────┐  calls   ┌───────────────┐
 │  browser   │ ──────▶ │  web.py    │ ───────▶ │ minirecon.py  │
-│  console   │ ◀────── │ 127.0.0.1  │ ◀─────── │  23 modules   │
+│  console   │ ◀────── │ 127.0.0.1  │ ◀─────── │  24 modules   │
 └────────────┘  JSON   └────────────┘          └───────────────┘
 ```
 
@@ -68,14 +68,15 @@
 - **本地靶场**：故意带洞的 SQLite 小站，没有授权目标也能完整练手
 - **模块手册**：[在线版](https://calvin1-tech.github.io/minirecon/) 或本地 `docs/index.html`，每个模块一页——字段怎么填、可照抄的命令、结果怎么读、常见坑
 - **一键体检**：`audit <URL>` 一次跑完画像 + 常见漏洞 + 攻击面翻译，输出「能复现 / 部分 / 不能」与下一步命令
+- **一次评估**：`assess <目标...>` 多目标各跑一轮，合成一份 HTML：严重度分布、按目标汇总、资产变更、修复清单
 - **一键工作流**：`flow <URL>` 在体检之上再自动做登录态、双账号越权（模板 ID）、Swagger/GraphQL/Actuator/JS 接口发现，最后落一份报告草稿 + 「你只需要做这些」的清单
 - **自检流程**：[工作流页](https://calvin1-tech.github.io/minirecon/workflow.html) 把「授权范围 → 检测 → 人工验证 → 修复 → 回归」写成五步，附 OWASP ZAP / testssl.sh / Nikto 的分工（nuclei 因仓库闸门 BLOCK 暂未纳入）
 
 ## 项目全貌
 
-![MiniRecon 全貌：入口层 → 23 个模块 → 报告与资产库](docs/images/overview.png)
+![MiniRecon 全貌：入口层 → 24 个模块 → 报告与资产库](docs/images/overview.png)
 
-四层结构：**入口**（终端命令 / 控制台 / 安装脚本）→ **23 个模块**（侦察 9、Web 探测 7、注入 2、编排 2）→ **共享内核**（HTTP 客户端、授权闸门、报告引擎、资产库、时间线、批量）→ **产物**（JSON/MD/HTML 报告、SQLite 快照、离线手册）。全程零第三方依赖。
+四层结构：**入口**（终端命令 / 控制台 / 安装脚本）→ **24 个模块**（侦察 9、Web 探测 7、注入 2、编排 3）→ **共享内核**（HTTP 客户端、授权闸门、报告引擎、资产库、时间线、批量）→ **产物**（JSON/MD/HTML 报告、SQLite 快照、离线手册）。全程零第三方依赖。
 
 ## 安装
 
@@ -219,6 +220,7 @@ python3 minirecon.py fingerprint <URL> [--json]
 python3 minirecon.py sqli <URL> [--no-forms] [--json]
 python3 minirecon.py sqlmap <URL> [--data "..."] [--cookie "..."] [--args "--dbs --tables"] [--level 1-5] [--risk 1-3]
 python3 minirecon.py audit <URL> [--ports 80,443] [--timeout 8] [--no-deep] [--json] [--authorized]
+python3 minirecon.py assess <目标...> [-f targets.txt] [--timeout 8] [--no-deep] [--json]
 python3 minirecon.py flow <URL> [--login URL --account-a user:pass --account-b user:pass]
                         [--template "…/api/orders?id=<built-in function id>" --ids 1-3] [--admin-paths /admin,/manage]
                         [--cookie "k=v" --cookie-b "k=v"] [--ports 80,443] [--timeout 8]
