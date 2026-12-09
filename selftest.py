@@ -70,14 +70,19 @@ def main() -> int:
     for suffix in ("", "-wal", "-shm"):
         Path(str(TEST_ASSETS_DB) + suffix).unlink(missing_ok=True)
 
+    lab_log = BASE / "cache" / "selftest-lab.log"
+    lab_log.parent.mkdir(parents=True, exist_ok=True)
+    lab_out = open(lab_log, "w", encoding="utf-8")
     server = subprocess.Popen(
         [PY, str(BASE / "lab" / "app.py"), "--port", str(PORT), "--reset"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        stdout=lab_out, stderr=subprocess.STDOUT,
     )
     failed = 0
     try:
         if not wait_port(PORT):
-            print("FAIL lab: 端口没有起来")
+            lab_out.flush()
+            tail = lab_log.read_text(encoding="utf-8", errors="replace")[-800:] if lab_log.exists() else ""
+            print(f"FAIL lab: 端口没有起来\n{tail}")
             return 1
         print("PASS lab: 靶场已启动")
 
