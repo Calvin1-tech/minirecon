@@ -35,7 +35,9 @@ JWT = (
 )
 
 
-def wait_port(port: int, timeout: float = 12.0) -> bool:
+def wait_port(port: int, timeout: float = 45.0) -> bool:
+    # macOS CI runner 上首次连本地端口可能卡十几秒（防火墙放行），窗口留宽一些
+    timeout = float(os.environ.get("SELFTEST_WAIT", timeout))
     deadline = time.time() + timeout
     while time.time() < deadline:
         try:
