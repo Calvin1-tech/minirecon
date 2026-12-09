@@ -23,7 +23,7 @@ A zero-dependency Python toolkit · a web console bound to `127.0.0.1` only · a
 [![Modules 23](https://img.shields.io/badge/modules-23-orange.svg)](#modules)
 [![Platform macOS](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](#quick-start)
 
-[简体中文](README.md) · **English** · [Module handbook](https://calvin1-tech.github.io/minirecon/) · [GitHub](https://github.com/Calvin1-tech/minirecon)
+[简体中文](README.md) · **English** · [日本語](README.ja.md) · [Module handbook](https://calvin1-tech.github.io/minirecon/) · [GitHub](https://github.com/Calvin1-tech/minirecon)
 
 </div>
 

@@ -23,7 +23,7 @@
 [![Modules 23](https://img.shields.io/badge/modules-23-orange.svg)](#模块一览)
 [![Platform macOS](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](#快速开始)
 
-**简体中文** · [English](README.en.md) · [在线模块手册](https://calvin1-tech.github.io/minirecon/) · [GitHub](https://github.com/Calvin1-tech/minirecon)
+**简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [在线模块手册](https://calvin1-tech.github.io/minirecon/) · [GitHub](https://github.com/Calvin1-tech/minirecon)
 
 </div>
 
