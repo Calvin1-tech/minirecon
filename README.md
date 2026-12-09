@@ -1,66 +1,120 @@
-# MiniRecon
+<div align="center">
+<pre>
+ █   █ ███ █   █ ███ ████  █████  ████  ███  █   █
+ ██ ██  █  ██  █  █  █   █ █     █     █   █ ██  █
+ █ █ █  █  █ █ █  █  ████  ███   █     █   █ █ █ █
+ █   █  █  █  ██  █  █ █   █     █     █   █ █  ██
+ █   █  █  █   █  █  █  █  █     █     █   █ █   █
+ █   █ ███ █   █ ███ █   █ █████  ████  ███  █   █
+</pre>
 
-**简易版 Kali 入口：一个本地控制台，把侦察、Web 探测、SQL 注入、sqlmap 和常用小工具收进同一个页面。**
+**把侦察、Web 探测、注入验证和小工具，收进一个本地控制台。**
 
-> ⚠️ 仅用于你拥有、或已获得书面授权的目标。默认只允许本机 / 内网地址；公网目标必须显式勾选授权。未经授权扫描或攻击他人系统是违法的。
+一个零依赖的 Python 工具层 · 一个只绑 `127.0.0.1` 的 Web 控制台 · 一个故意带洞的靶场
 
-![控制台](web/preview.png)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Dependencies 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#快速开始)
+[![Modules 23](https://img.shields.io/badge/modules-23-orange.svg)](#模块一览)
+[![Platform macOS](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](#快速开始)
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)　[在线模块手册](https://calvin1-tech.github.io/minirecon/)　[GitHub](https://github.com/Calvin1-tech/minirecon)
+**简体中文** · [English](README.en.md) · [在线模块手册](https://calvin1-tech.github.io/minirecon/) · [GitHub](https://github.com/Calvin1-tech/minirecon)
+
+</div>
+
+> ⚠️ **仅用于你拥有、或已获得书面授权的目标。** 默认只允许本机 / 内网地址，公网目标必须显式确认授权。未经授权扫描或攻击他人系统是违法的。
+
+<p align="center">
+  <img src="web/preview.png" width="49%" alt="控制台">
+  <img src="web/preview-expose.png" width="49%" alt="检测结果">
+</p>
 
 ## 它是什么
 
 不是发行版，不换内核，也不打包一整套 Kali 工具。它是一个**零依赖的 Python 工具层**：命令行和本地 Web 控制台共用同一批检测函数，底层继续用系统 TCP/HTTP 能力和上游 sqlmap。
 
+| | |
+| --- | --- |
+| 🐍 运行时 | Python 3.9+，只用标准库，`pip install` 一个包都不用 |
+| 🧩 模块 | 23 个：侦察 9 · Web 探测 7 · 注入 2 · 工具箱 5 |
+| 🧪 自测 | 30 项端到端断言，含控制台、CSRF、授权拦截 |
+| 🎯 靶场 | 本地 SQLite 小站，故意带洞，只绑 `127.0.0.1` |
+| 📜 许可 | GPL-3.0，可自由使用与二次开发 |
+| 🖥️ 平台 | macOS（Linux 理论可用，未做完整测试） |
+
+**架构：一份检测逻辑，两个入口**
+
+```
+┌────────────┐  HTTP   ┌────────────┐  calls   ┌───────────────┐
+│  browser   │ ──────▶ │  web.py    │ ───────▶ │ minirecon.py  │
+│  console   │ ◀────── │ 127.0.0.1  │ ◀─────── │  23 modules   │
+└────────────┘  JSON   └────────────┘          └───────────────┘
+```
+
+一次检查的输出落到 `reports/*.json` + `.md`；资产库写 `cache/assets.db`；Shodan 查询缓存写 `cache/internetdb/`；靶场独立跑在 `127.0.0.1:8765`。
+
 - **Web 控制台**：选模块 → 填目标 → 运行 → 看分级结果，最近 8 次结果留在会话里
 - **命令行**：同样的能力，适合脚本化；`--json` 输出机器可读结果
 - **本地靶场**：故意带洞的 SQLite 小站，没有授权目标也能完整练手
-- **模块手册**：`docs/index.html` 每个模块一页——字段怎么填、可照抄的命令、结果怎么读、常见坑；纯静态 HTML，离线可开
-- **一键体检**：`python3 minirecon.py audit <URL>` 一次跑完画像 + 常见漏洞 + 攻击面翻译，输出「能复现/部分/不能」与下一步命令
-- **一键工作流**：`python3 minirecon.py flow <URL>` 在体检之上再自动做登录态、双账号越权（模板 ID）、Swagger/GraphQL/Actuator/JS 接口发现，最后落一份报告草稿 + 「你只需要做这些」的清单；控制台工具箱第一个模块
-- **自检流程**：`docs/workflow.html` 把「授权范围 → 检测 → 人工验证 → 修复 → 回归」写成五步，附 OWASP ZAP / testssl.sh / Nikto 的分工与命令（本机已装），nuclei 因仓库闸门 BLOCK 暂未纳入
+- **模块手册**：[在线版](https://calvin1-tech.github.io/minirecon/) 或本地 `docs/index.html`，每个模块一页——字段怎么填、可照抄的命令、结果怎么读、常见坑
+- **一键体检**：`audit <URL>` 一次跑完画像 + 常见漏洞 + 攻击面翻译，输出「能复现 / 部分 / 不能」与下一步命令
+- **一键工作流**：`flow <URL>` 在体检之上再自动做登录态、双账号越权（模板 ID）、Swagger/GraphQL/Actuator/JS 接口发现，最后落一份报告草稿 + 「你只需要做这些」的清单
+- **自检流程**：[工作流页](https://calvin1-tech.github.io/minirecon/workflow.html) 把「授权范围 → 检测 → 人工验证 → 修复 → 回归」写成五步，附 OWASP ZAP / testssl.sh / Nikto 的分工（nuclei 因仓库闸门 BLOCK 暂未纳入）
 
 ## 快速开始
 
 要求 Python 3.9+，不需要 `pip install` 任何东西。
 
-**方式一：双击桌面图标（推荐）**
+**方式一：桌面图标（推荐）**
 
-桌面的 `MiniRecon.app` 双击就行：会先开一个终端窗口跑服务，浏览器随后打开控制台。停止用 `Ctrl+C` 或页面右上角「停止服务」；下次再双击会直接开页面（不会起第二份）。
+```bash
+./deploy.sh      # 同步到 ~/MiniRecon
+./build-app.sh   # 生成 ~/Desktop/MiniRecon.app
+```
 
-终端没弹出来时，直接双击 `~/MiniRecon/MiniRecon.command`（Finder 里 `Cmd+Shift+G` 输入 `~/MiniRecon` 就能看到）。
-
-运行副本在 `~/MiniRecon`（不在「文档」里，绕开 macOS 的文件访问授权弹窗）。改了本目录代码后跑一次 `./deploy.sh` 同步过去。
-
-想要终端日志的版本，双击桌面的 `MiniRecon.command`——会开一个终端窗口，`Ctrl+C` 或关窗口即停。
+双击 `MiniRecon.app` 就行：会先开一个终端窗口跑服务，浏览器随后打开控制台。停止用 `Ctrl+C` 或页面右上角「停止服务」；下次再双击会直接开页面（不会起第二份）。
 
 **方式二：命令行**
 
 ```bash
-cd minirecon
 python3 minirecon.py web        # 打开 http://127.0.0.1:8764
 ```
 
-页面左下角点「启动」拉起靶场（http://127.0.0.1:8765），然后：
+页面左下角点「启动」拉起靶场（<http://127.0.0.1:8765>），然后：
 
 1. 左侧选 **SQL 注入**，目标填 `http://127.0.0.1:8765/search?q=apple`，点运行
 2. 想深挖，把同一个 URL 交给 **sqlmap** 模块（需先装 sqlmap）
 3. 想练 XSS / CORS / 目录爆破，靶场里都有对应练习点
 
-命令行等价用法：
+## 30 秒演示
 
-```bash
-python3 minirecon.py scan 127.0.0.1:8765
-python3 minirecon.py sqli "http://127.0.0.1:8765/search?q=apple"
-python3 minirecon.py dirb "http://127.0.0.1:8765/"
-python3 minirecon.py xss "http://127.0.0.1:8765/reflect?q=hi"
-python3 minirecon.py cors "http://127.0.0.1:8765/api/whoami"
-python3 minirecon.py codec "hello" --op base64
-python3 minirecon.py jwt "<token>"
-python3 minirecon.py payload --lhost 10.0.0.5 --lport 4444
+```console
+$ python3 minirecon.py sqli "http://127.0.0.1:8765/search?q=apple"
+
+▶ SQL 注入检测 http://127.0.0.1:8765/search?q=apple
+[*] 测试 GET 参数 q = 'apple'
+[+] 命中 error-based：q → SQLite 错误特征（OperationalError）
+[*] 页面里没有发现表单
+[+] 报告已保存：reports/20261209-135017-sqli.json
+
+发现 1 项 SQL 注入迹象：
+  - [high] sqli-error  参数 q (GET)
+      SQLite 错误特征（OperationalError）（HTTP 500）
 ```
 
-每个模块的字段填法和示例，见模块手册：浏览器打开 `docs/index.html`；控制台右上角「模块手册 ↗」和模块标题下的「本模块教程 →」也能直接跳过去。完整的授权自检五步与外部工具（ZAP / testssl.sh / Nikto）见 `docs/workflow.html`。
+```console
+$ python3 minirecon.py scan http://127.0.0.1:8765 --ports 8765
+
+开放端口（1）：
+   8765/tcp  open  unknown
+  URL      http://127.0.0.1:8765/
+  Status   200  (1 ms, 2323 bytes)
+  Title    MiniRecon 本地靶场
+  Server   MiniLab/0.1
+  缺失头   Content-Security-Policy, X-Frame-Options, X-Content-Type-Options
+```
+
+每个模块的字段填法和示例，见模块手册：浏览器打开 `docs/index.html`；控制台右上角「模块手册 ↗」和模块标题下的「本模块教程 →」也能直接跳过去。
 
 ### 装 sqlmap（可选，但推荐）
 
@@ -110,7 +164,7 @@ python3 minirecon.py sqli <URL> [--no-forms] [--json]
 python3 minirecon.py sqlmap <URL> [--data "..."] [--cookie "..."] [--args "--dbs --tables"] [--level 1-5] [--risk 1-3]
 python3 minirecon.py audit <URL> [--ports 80,443] [--timeout 8] [--no-deep] [--json] [--authorized]
 python3 minirecon.py flow <URL> [--login URL --account-a user:pass --account-b user:pass]
-                        [--template "…/api/orders?id={id}" --ids 1-3] [--admin-paths /admin,/manage]
+                        [--template "…/api/orders?id=<built-in function id>" --ids 1-3] [--admin-paths /admin,/manage]
                         [--cookie "k=v" --cookie-b "k=v"] [--ports 80,443] [--timeout 8]
                         [--no-deep] [--json] [--authorized]
 python3 minirecon.py dirb <URL> [--timeout 6] [--threads 16] [--json]
@@ -144,7 +198,7 @@ python3 minirecon.py lab start|reset [--port 8765]
 1. **默认只打本地**：`localhost`、`127.0.0.0/8`、`10/8`、`172.16/12`、`192.168/16`、`fc00::/7`、`.local` 直接放行；其它地址一律先拦。
 2. **公网双确认**：命令行 `--authorized` + 手输主机名；Web 控制台必须勾选「我已获得目标授权」。
 3. **只做检测**：sqlmap 封装拦截 `--os-shell`、`--os-pwn`、`--file-read/write`、`--sql-shell`、`--reg-*`，强制 `--batch`；反向 Shell 只生成文本，永不执行。
-4. **控制台不暴露到局域网**：只绑 `127.0.0.1`；所有写操作要求 `X-MiniRecon: 1` 请求头 + 同源 Origin，防 CSRF；页面上没有“执行任意命令”的入口。
+4. **控制台不暴露到局域网**：只绑 `127.0.0.1`；所有写操作要求 `X-MiniRecon: 1` 请求头 + 同源 Origin，防 CSRF；页面上没有「执行任意命令」的入口。
 5. **靶场只绑 127.0.0.1**：`lab/app.py` 不接受外部连接，不要改成 `0.0.0.0` 后部署到公网。
 
 ## 自测
@@ -167,29 +221,46 @@ python3 selftest.py
 - 暴露面自检的 WHOIS 依赖系统 `whois` 命令，查不到时只给「未取到」而不会编造归属；PTR 只有 IP 归属方能改，家宽通常没有 PTR。
 - 不是 Kali 发行版：没有 Metasploit、Burp、无线审计等重工具，也不改系统内核。
 
+## 路线图
+
+- [x] **v0.5** Shodan 档案（InternetDB，免注册）
+- [x] **v0.6** 资产库：快照 + 变更 diff
+- [ ] **v0.7** 会话报告导出：一次检查合成一份 HTML（带时间线、证据、修复建议）
+- [ ] **v0.8** Docker 镜像：`docker run` 即用
+- [ ] 控制台界面 i18n（中 / 英切换）
+
+## 参与
+
+- 发现工具自身的漏洞：按 [SECURITY.md](SECURITY.md) 私下报告，别开公开 issue。
+- 功能建议 / Bug：直接开 issue，附上系统版本、Python 版本、复现命令。
+- 提交代码：fork → 改 → `python3 selftest.py` 全绿 → PR。新增模块请顺手加一条 selftest 断言。
+
 ## 许可证与使用边界
 
 Copyright (C) 2026 Calvin
 
-- **代码许可：GPL-3.0**（见 `LICENSE`）。你可以自由使用、修改、再分发，包括商用；但**再分发修改版时必须同样以 GPL 开源**，并保留版权声明。软件按「原样」提供，不附带任何担保。
+- **代码许可：GPL-3.0**（见 [LICENSE](LICENSE)）。你可以自由使用、修改、再分发，包括商用；但**再分发修改版时必须同样以 GPL 开源**，并保留版权声明。软件按「原样」提供，不附带任何担保。
 - **为什么是 GPL 而不是 MIT**：这个项目最不想看到的，是有人把它包一层界面、闭源转卖；GPL 恰好把这扇门关死，同时不影响你自己使用、教学和二次开发。想换成 MIT 只需替换 `LICENSE` 与 README 这一节（作者仍是你，随时可换）。
-- **使用边界：只对你有权测试的目标使用**。工具内已有护栏（默认只放行本机 / 内网、公网要双确认、不内置利用代码），但护栏不是许可证。细则见 `AUTHORIZED_USE.md`。
-- **报告安全问题**：见 `SECURITY.md`（工具自身的漏洞请私下报告，不要开公开 issue）。
+- **使用边界：只对你有权测试的目标使用**。工具内已有护栏（默认只放行本机 / 内网、公网要双确认、不内置利用代码），但护栏不是许可证。细则见 [AUTHORIZED_USE.md](AUTHORIZED_USE.md)。
+- **报告安全问题**：见 [SECURITY.md](SECURITY.md)（工具自身的漏洞请私下报告，不要开公开 issue）。
 
 ## 目录
 
 ```
 minirecon/
 ├── minirecon.py      # 主 CLI + 所有检测函数（单文件，标准库）
-├── web.py           # 本地控制台 HTTP 服务（绑定 127.0.0.1）
+├── web.py            # 本地控制台 HTTP 服务（绑定 127.0.0.1）
 ├── web/
-│   ├── index.html   # 单页控制台
-│   └── preview.png  # 截图
-├── lab/app.py       # 本地 SQLite 靶场（故意不安全，仅 127.0.0.1）
-├── selftest.py      # 端到端自测
-├── LICENSE          # GPL-3.0
-├── AUTHORIZED_USE.md# 授权使用与免责
-└── SECURITY.md      # 漏洞报告方式
+│   ├── index.html    # 单页控制台
+│   └── preview.png   # 截图
+├── lab/app.py        # 本地 SQLite 靶场（故意不安全，仅 127.0.0.1）
+├── selftest.py       # 端到端自测
+├── deploy.sh         # 同步到 ~/MiniRecon
+├── build-app.sh      # 生成桌面 .app
+├── docs/             # 离线模块手册（静态 HTML）
+├── LICENSE           # GPL-3.0
+├── AUTHORIZED_USE.md # 授权使用与免责
+└── SECURITY.md       # 漏洞报告方式
 ```
 
 ## 为什么自己写
