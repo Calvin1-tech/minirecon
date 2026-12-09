@@ -1,14 +1,16 @@
 <div align="center">
 <pre>
-            ·       ·       ·
-      ·           ╲ │ ╱           ·
-   ·               ╲│╱               ·
- ·      ────────────●────────────      ·
-   ·               ╱│╲               ·
-      ·           ╱ │ ╲           ·
-            ·       ·       ·
+          ·         ·          ·          ·         ·
+      ·        ·         ·  ╲     ╱  ·         ·        ·
+   ·        ·       ·        ╲ │ ╱        ·       ·        ·
+ ·      ·       ·             ╲│╱             ·       ·      ·
+    ──────────────────────────●──────────────────────────
+ ·      ·       ·             ╱│╲             ·       ·      ·
+   ·        ·       ·        ╱ │ ╲        ·       ·        ·
+      ·        ·         ·  ╱     ╲  ·         ·        ·
+          ·         ·          ·          ·         ·
 
-            M I N I R E C O N
+                       M I N I R E C O N
 </pre>
 
 **Recon, web probing, injection checks and small utilities — in one local console.**
