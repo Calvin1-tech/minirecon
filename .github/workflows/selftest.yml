@@ -1,0 +1,57 @@
+name: selftest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: selftest-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  selftest:
+    name: ${{ matrix.os }} · py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.9"
+          - os: ubuntu-latest
+            python: "3.12"
+          - os: macos-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: 语法检查（零依赖，不需要装包）
+        run: python -m py_compile minirecon.py web.py selftest.py lab/app.py docs/build-docs.py
+
+      - name: 版本与帮助
+        run: |
+          python minirecon.py --version
+          python minirecon.py report --help > /dev/null
+
+      - name: 端到端自测（起靶场 + 起控制台 + 跑全部模块）
+        shell: bash
+        run: |
+          set -o pipefail
+          python selftest.py 2>&1 | tee selftest.log
+
+      - name: 保留日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selftest-${{ matrix.os }}-py${{ matrix.python }}
+          path: selftest.log
+          if-no-files-found: ignore

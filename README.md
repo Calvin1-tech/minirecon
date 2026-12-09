@@ -17,6 +17,7 @@
 
 一个零依赖的 Python 工具层 · 一个只绑 `127.0.0.1` 的 Web 控制台 · 一个故意带洞的靶场
 
+[![selftest](https://github.com/Calvin1-tech/minirecon/actions/workflows/selftest.yml/badge.svg)](https://github.com/Calvin1-tech/minirecon/actions/workflows/selftest.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Dependencies 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#快速开始)

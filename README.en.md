@@ -17,6 +17,7 @@
 
 A zero-dependency Python toolkit · a web console bound to `127.0.0.1` only · a deliberately vulnerable practice lab
 
+[![selftest](https://github.com/Calvin1-tech/minirecon/actions/workflows/selftest.yml/badge.svg)](https://github.com/Calvin1-tech/minirecon/actions/workflows/selftest.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Dependencies 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#quick-start)
