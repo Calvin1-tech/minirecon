@@ -1,0 +1,14 @@
+services:
+  minirecon:
+    build: .
+    image: minirecon:1.2.0
+    container_name: minirecon
+    ports:
+      # 只映射到本机回环，别把没有鉴权的控制台暴露到局域网
+      - "127.0.0.1:8764:8764"
+    volumes:
+      - minirecon-data:/data
+    restart: unless-stopped
+
+volumes:
+  minirecon-data:

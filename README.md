@@ -91,6 +91,24 @@ minirecon            # 起控制台，浏览器自动打开 http://127.0.0.1:876
 
 `install.sh` 会拷到 `~/MiniRecon`，并在 `~/.local/bin`（或 `/usr/local/bin`）建一个 `minirecon` 软链；Linux 还会写一个桌面条目。自定义位置用 `MINIRECON_HOME=/opt/minirecon ./install.sh`，自定义端口用 `MINIRECON_PORT=9000 minirecon`。
 
+**Docker（不想装 Python 时）**
+
+```bash
+docker compose up -d          # 构建并在后台起控制台
+open http://127.0.0.1:8764    # 报告与资产库落在 minirecon-data 卷里
+docker compose down
+```
+
+镜像里只跑工具层；端口只映射到 `127.0.0.1`（控制台没有登录鉴权，别暴露到局域网）。报告、资产库、缓存都在 `/data` 卷，容器删了也不丢。
+
+**Homebrew（macOS / Linuxbrew）**
+
+```bash
+brew tap Calvin1-tech/minirecon
+brew install minirecon
+minirecon
+```
+
 **升级**
 
 ```bash
@@ -287,14 +305,13 @@ python3 selftest.py
 
 ## 路线图
 
-已完成：Shodan 档案（InternetDB 免注册）、资产库快照 + diff/trend/search、控制台与报告中英切换、批量多目标（CLI + 控制台）、报告修复清单 + 体检时间线、Linux/macOS 一键安装、v1.0.0。
+已完成：Shodan 档案、资产库快照 + diff/trend/search、控制台中英切换、批量多目标（CLI + 控制台）、报告修复清单 + 体检时间线、一键安装、v1.0.0、v1.1.0 词表 1340/213 + CVE 粗筛、v1.2.0 Docker / Homebrew。
 
 **v1.x 计划**（1.x 内只加功能、不改命令名 / 参数 / 报告 JSON 字段）：
 
-- [ ] **v1.1 数据质量**：`dirb` 词表扩到 1000+ 并加软 404 基线；`subdomain` 词表扩到 200+；指纹 → CVE 离线映射（只读 banner，不主动验证）
-- [ ] **v1.2 分发**：Docker 镜像（`docker run` 即用）、Homebrew tap；Windows 走 WSL2 的安装说明
 - [ ] **v1.2 汇总报告**：一次评估（多模块 + 批量）合成一份 HTML——严重度分布、时间线、资产变更、修复清单、复现命令
 - [ ] **v1.3 资产仪表盘**：控制台里跨目标看端口/服务分布、变更趋势
+- [ ] **v1.4 Windows**：WSL2 安装说明
 - [ ] **v2.0 插件化**：模块用外部 YAML 定义，非 Python 也能加检查项
 
 ## 更新日志

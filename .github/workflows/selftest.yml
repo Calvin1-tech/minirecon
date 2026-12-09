@@ -65,3 +65,29 @@ jobs:
           name: selftest-${{ matrix.os }}-py${{ matrix.python }}
           path: selftest.log
           if-no-files-found: ignore
+
+  docker:
+    name: docker 镜像冒烟
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 构建镜像
+        run: docker build -t minirecon:ci .
+
+      - name: 容器里跑版本与帮助
+        run: |
+          docker run --rm minirecon:ci --version
+          docker run --rm minirecon:ci dirb --help > /dev/null
+
+      - name: 容器里起控制台并访问
+        run: |
+          docker run -d --name mr -p 127.0.0.1:8764:8764 minirecon:ci
+          for i in $(seq 1 30); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8764/ || true)"
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          test "$code" = "200"
+          docker logs mr | tail -5
+          docker rm -f mr

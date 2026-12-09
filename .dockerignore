@@ -1,0 +1,10 @@
+.git
+.gitignore
+.github
+reports/
+cache/
+__pycache__/
+*.pyc
+docs/images/
+web/preview*.png
+lab/__pycache__/

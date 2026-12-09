@@ -85,6 +85,24 @@ minirecon            # starts the console and opens http://127.0.0.1:8764
 
 `install.sh` copies the app to `~/MiniRecon` and links `~/.local/bin/minirecon` (or `/usr/local/bin`); on Linux it also writes a desktop entry. Override with `MINIRECON_HOME=/opt/minirecon ./install.sh` and `MINIRECON_PORT=9000 minirecon`.
 
+`install.sh` copies everything to `~/MiniRecon` and links `minirecon` into `~/.local/bin` (or `/usr/local/bin`); Linux also gets a desktop entry. Override with `MINIRECON_HOME=/opt/minirecon ./install.sh`.
+
+**Docker**
+
+```bash
+docker compose up -d
+open http://127.0.0.1:8764
+```
+
+The container runs the tool layer only; reports, the asset DB and cache live in the `minirecon-data` volume. The port is mapped to loopback only — the console has no authentication.
+
+**Homebrew**
+
+```bash
+brew tap Calvin1-tech/minirecon
+brew install minirecon
+```
+
 **Upgrade**: `cd minirecon && git pull && ./install.sh`.
 
 **Uninstall**: delete `~/MiniRecon`, the `minirecon` link, and `~/Library/Application Support/MiniRecon` (or the Linux desktop entry). Nothing is installed system-wide.

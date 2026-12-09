@@ -52,11 +52,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 # 内置数据（词表、CVE 规则）与脚本同目录
 _DATA_DIR = Path(__file__).resolve().parent / "data"
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(os.environ.get("MINIRECON_HOME") or Path(__file__).resolve().parent)
 REPORT_DIR = BASE_DIR / "reports"
 LAB_APP = BASE_DIR / "lab" / "app.py"
 UA = f"MiniRecon/{VERSION} (authorized-security-testing)"
@@ -3085,6 +3085,11 @@ def cmd_net(args) -> None:
 def cmd_web(args) -> None:
     import web  # 同目录模块
 
+    if args.host not in ("127.0.0.1", "localhost", "::1"):
+        _out(
+            f"⚠ 控制台监听在 {args.host}，且没有登录鉴权。只在可信网络使用，"
+            "或在外层用 `-p 127.0.0.1:8764:8764` 只映射本机端口。"
+        )
     web.serve(host=args.host, port=args.port, open_browser=not args.no_open)
 
 
