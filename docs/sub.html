@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>子域名枚举 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem active" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>侦察<span>/</span>子域名枚举</div>
+<h1><span class="h1tag">sub</span>子域名枚举</h1>
+<div class="pills"><span class="pill">侦察</span><span class="pill ok">本地免授权</span><span class="pill warn">公网需授权</span></div>
+<p class="lead">用内置 47 个前缀查 DNS，自动排除泛解析；admin / vpn / gitlab / jenkins 这类敏感前缀标低危。</p>
+<p>后台、测试环境、CI、数据库常挂在子域上；主站没有入口，不代表整个域没有。</p><p>它只做 DNS 字典枚举，不扫端口、不发 HTTP，被动又便宜，适合作为侦察第二步。</p>
+
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>域名</td><td class="mono">example.com</td><td>只填根域名，不要带 <code>https://</code>；带端口/路径会自动清洗。</td><td class="mono">位置参数</td></tr><tr><td>单次解析超时（秒）</td><td class="mono">2</td><td>内网 DNS 可以 1；公网域名 2 秒够，慢速 DNS 填 3。</td><td class="mono">--timeout</td></tr><tr><td>并发</td><td class="mono">16</td><td>16 已经够快；网络差时降到 8，避免误判超时。</td><td class="mono">--threads</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>枚举一个公网域</h3></div><div class="exb"><div class="fill"><span class="k">域名</span><code>example.com</code></div><div class="fill"><span class="k">超时</span><code>1</code></div><div class="fill"><span class="k">并发</span><code>16</code></div><pre class="cmd"><code>python3 minirecon.py subdomain example.com --authorized --yes</code></pre><p class="expect"><b>预期：</b>命中 <code>www.example.com → 104.20.23.154</code>（实测当天，CDN 会变）；没命中的前缀不显示。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>泛解析域名</h3></div><div class="exb"><div class="fill"><span class="k">域名</span><code>wildcard.example.com</code></div><div class="fill"><span class="k">超时</span><code>2</code></div><div class="fill"><span class="k">并发</span><code>8</code></div><pre class="cmd"><code>python3 minirecon.py subdomain wildcard.example.com --authorized --yes</code></pre><p class="expect"><b>预期：</b>所有子域都指向同一个 IP 时自动排除，并提示「检测到泛解析，结果已排除」，不会刷一屏假结果。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>每个命中一条</b> info：子域和解析到的 IP。</li><li><b>敏感前缀</b> low：admin、vpn、sso、jenkins、gitlab、db、redis、internal 等，命中后优先人工看。</li><li><b>没有解析出子域名</b> info：内置字典没命中；也可能检测到泛解析后全被排除。</li><li><b>泛解析提示</b> 说明这个域所有子域都指向同一地址，枚举结果不可信。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>内置前缀只有 47 个，不做证书透明度/被动 DNS，命中率有限。</li><li>公网域名要 <code>--authorized</code>（控制台勾授权）；内网域名自动放行。</li><li>DNS 有解析不等于服务活着，下一步用端口扫描。</li><li>泛解析域名靠单点随机子域判断，极端配置仍可能误判。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="res.html"><span>res</span>DNS 查询</a><a href="port.html"><span>port</span>端口扫描</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

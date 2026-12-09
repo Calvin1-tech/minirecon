@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT 解析 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem active" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>工具箱<span>/</span>JWT 解析</div>
+<h1><span class="h1tag">tok</span>JWT 解析</h1>
+<div class="pills"><span class="pill">工具箱</span><span class="pill ok">无需授权</span></div>
+<p class="lead">把 JWT 拆成三段做 base64url 解码，显示 Header 和 Payload；签名只提示「未校验」。</p>
+<p>调试登录态时先看 alg、exp、角色字段；很多「登录不生效」是 token 过期或字段名不对。</p><p>只解码、不验签、不爆破密钥——它不会伪造 token。</p>
+
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>JWT</td><td class="mono">粘贴三段式 token</td><td>整段粘贴（<code>xxx.yyy.zzz</code>），不要加 <code>Bearer </code> 前缀。</td><td class="mono">位置参数</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>解析示例 token</h3></div><div class="exb"><div class="fill"><span class="k">JWT</span><code>（示例见命令行）</code></div><pre class="cmd"><code>python3 minirecon.py jwt &quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c&quot;</code></pre><p class="expect"><b>预期：</b>Header: <code>{"alg": "HS256", "typ": "JWT"}</code>；Payload: <code>{"sub": "1234567890", "name": "John Doe", "iat": 1516239022}</code>；并提示签名未校验。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>格式不对的 token</h3></div><div class="exb"><div class="fill"><span class="k">JWT</span><code>abc.def</code></div><pre class="cmd"><code>python3 minirecon.py jwt abc.def</code></pre><p class="expect"><b>预期：</b>low：不是 3 段，直接报格式错误。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>Header / Payload</b> info：解码后的 JSON，原文展示；<code>exp</code> 只是数字，不做时间判断。</li><li><b>签名提示</b> info：「签名未校验」——只看内容，不验证真伪。</li><li><b>不足三段</b> low：格式错误，无法解析。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>解码 ≠ 验签；看到 <code>role: admin</code> 也不能当越权证据。</li><li>不检查 exp / nbf 的时间语义，只显示原值。</li><li>纯本地计算；但 token 仍是凭据，别贴给来路不明的在线工具。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="enc.html"><span>enc</span>编解码</a><a href="sqlmap-tutorial.html"><span>map</span>sqlmap</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一键工作流 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem active" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>工具箱<span>/</span>一键工作流</div>
+<h1><span class="h1tag">flow</span>一键工作流</h1>
+<div class="pills"><span class="pill">工具箱</span><span class="pill ok">本地免授权</span><span class="pill warn">公网需授权</span></div>
+<p class="lead">把「自动检测 → 双账号越权对比 → 接口/文档发现 → 报告草稿 → 人工清单」串成一次运行；能自动的都跑完，只把需要判断与取证的部分留给你。</p>
+<p>自动部分：画像、常见漏洞、登录态、模板越权、接口文档 / GraphQL / Actuator / JS 路径、隐藏字段与组件线索。</p><p>只剩三类收尾：复核越权与危害、补截图/证据、按平台模板写报告；报告草稿已按「画像 / 发现 / 待人工 / 边界」生成。</p>
+
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>目标 URL</td><td class="mono">http://127.0.0.1:8765/</td><td>http(s) 完整 URL；本地靶场或已获授权的目标。公网必须过授权闸门（--authorized，控制台勾左下角）。</td><td class="mono">位置参数</td></tr><tr><td>端口</td><td class="mono">留空 = 常见 32 个</td><td>只扫指定端口时填逗号/区间；留空用内置 COMMON_PORTS。</td><td class="mono">--ports</td></tr><tr><td>单请求超时（秒）</td><td class="mono">8</td><td>每个请求 / 单步检测的上限；内网 3-5 秒够。</td><td class="mono">--timeout</td></tr><tr><td>登录地址</td><td class="mono">留空 = 匿名</td><td>表单登录页 URL；填了才会自动登录（解析 action 与字段，保存 Cookie）。</td><td class="mono">--login</td></tr><tr><td>账号 A</td><td class="mono"></td><td>user:pass，如 alice:wonderland；登录后作为主会话。</td><td class="mono">--account-a</td></tr><tr><td>账号 B</td><td class="mono"></td><td>user:pass，如 bob:builder；用于越权对比。</td><td class="mono">--account-b</td></tr><tr><td>资源模板</td><td class="mono"></td><td>带 {id} 的 URL，如 .../api/orders?id={id}；逐个替换下面的 ID 跑。</td><td class="mono">--template</td></tr><tr><td>模板 ID 取值</td><td class="mono"></td><td>如 1-20,32；最多取前 10 个。</td><td class="mono">--ids</td></tr><tr><td>低权不该进的路径</td><td class="mono"></td><td>如 /admin,/manage；匿名/低权能进会报。</td><td class="mono">--admin-paths</td></tr><tr><td>Cookie</td><td class="mono"></td><td>已有会话时直接贴；和登录二选一。</td><td class="mono">--cookie</td></tr><tr><td>第二账号 Cookie</td><td class="mono"></td><td>越权对比用；一般不用填，填账号 B 即可。</td><td class="mono">--cookie-b</td></tr><tr><td>深度检测</td><td class="mono">勾选</td><td>再跑目录爆破 / XSS / SQL 注入 / 表单。</td><td class="mono">--no-deep（关闭）</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>本地靶场全链路</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>http://127.0.0.1:8765/</code></div><div class="fill"><span class="k">登录地址</span><code>http://127.0.0.1:8765/login</code></div><div class="fill"><span class="k">账号 A</span><code>alice:wonderland</code></div><div class="fill"><span class="k">账号 B</span><code>bob:builder</code></div><div class="fill"><span class="k">资源模板</span><code>http://127.0.0.1:8765/api/orders?id={id}</code></div><div class="fill"><span class="k">模板 ID 取值</span><code>1-3</code></div><div class="fill"><span class="k">低权不该进的路径</span><code>/admin</code></div><div class="fill"><span class="k">深度检测</span><code>勾选</code></div><pre class="cmd"><code>python3 minirecon.py flow &quot;http://127.0.0.1:8765/&quot; --login &quot;http://127.0.0.1:8765/login&quot; --account-a alice:wonderland --account-b bob:builder --template &quot;http://127.0.0.1:8765/api/orders?id={id}&quot; --ids 1-3 --admin-paths /admin</code></pre><p class="expect"><b>预期：</b>约 0.6 秒；summary <code>高 7 · 中 7 · 低 3 · 信息 12；自动检出 29 项；可复现 6 项</code>；含 SQL 注入、AWS key、Actuator env/heapdump、<code>/admin</code> 匿名 200、水平越权（B 看到 alice 的订单）、Swagger/GraphQL/隐藏字段/JS 接口。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>先匿名跑一遍</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>http://127.0.0.1:8765/</code></div><div class="fill"><span class="k">深度检测</span><code>勾选</code></div><pre class="cmd"><code>python3 minirecon.py flow &quot;http://127.0.0.1:8765/&quot; --no-whois</code></pre><p class="expect"><b>预期：</b>只测匿名面；报告里「待你手工」第一条就是「补登录态」。</p></div></section><section class="ex"><div class="exh"><span class="exn">03</span><h3>已有 Cookie + 机读输出</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>http://127.0.0.1:8765/</code></div><div class="fill"><span class="k">Cookie</span><code>lab_session=...</code></div><pre class="cmd"><code>python3 minirecon.py flow &quot;http://127.0.0.1:8765/&quot; --cookie &quot;lab_session=...&quot; --json</code></pre><p class="expect"><b>预期：</b>输出 <code>{target, info, findings, plan, manual, summary, text}</code>；适合接 CI 或自己二次处理。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>summary</b> 高/中/低/信息计数 + 自动检出总数 + 可复现数；越权和接口类会单独成卡。</li><li><b>目标画像</b> IP/PTR、HTTP、标题、Server、开放端口、缺失头、登录态。</li><li><b>自动发现</b> 按级别排序；越权、Actuator、Swagger、GraphQL、隐藏字段、JS 接口都在这里。</li><li><b>攻击面</b> 每条 finding 翻成 technique / can / how；can 明确「可以复现 / 部分 / 不能直接攻击」，按它决定下一步。</li><li><b>待你手工</b> 按顺序照做：复核越权、补证据、写报告、修完回归。</li><li><b>报告文件</b> reports/&lt;stamp&gt;-flow.md 与同名 .json；草稿按平台模板改完再交。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>只测页面与接口：登录后的深层页面、API 业务语义、验证码/支付流不在自动范围；用模板和管理员路径补。</li><li>越权要找两边：模板 ID 必须 A 能访问且 B 也能拿到同一对象；截图要带两个账号。</li><li>别在生产做写操作：隐藏字段与模板只读取对比；不要改价、下单、改角色。</li><li>公网必须授权：--authorized（非交互再加 --yes）或控制台勾选；只测自有/书面授权目标。</li><li>草稿要人工润色：报告只保证结构完整，危害论证与修复建议按平台模板改。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="audit.html"><span>aud</span>一键体检</a><a href="sqlmap-tutorial.html"><span>map</span>sqlmap</a><a href="inj.html"><span>inj</span>SQL 注入</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

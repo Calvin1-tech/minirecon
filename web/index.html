@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniRecon · 授权测试控制台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232fe3a1'/%3E%3Cpath d='M9 21V11l7 5 7-5v10' stroke='%23080b0e' stroke-width='2.6' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#080b0e; --rail:#0b1014; --panel:#0f151b; --panel2:#0c1217;
+  --line:#1b262f; --line2:#243440;
+  --text:#dbe6ef; --muted:#7e93a3; --dim:#5b6d7b;
+  --accent:#2fe3a1; --accent-ink:#052018; --accent-soft:rgba(47,227,161,.12);
+  --blue:#5aa9ff; --amber:#f2b544; --red:#ff6161;
+  --dur:180ms; --ease:cubic-bezier(.2,0,0,1);
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 500px at 78% -10%,rgba(47,227,161,.06),transparent 60%);
+}
+button,input,select,textarea{font:inherit;color:inherit}
+::selection{background:rgba(47,227,161,.25)}
+.app{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}
+
+/* ---------- 左栏 ---------- */
+.rail{
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--rail),#090d10);
+  border-right:1px solid var(--line);
+}
+.brand{display:flex;gap:11px;align-items:center;padding:20px 18px 16px}
+.logo{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(145deg,#3af0ac,#17b47c);color:#04130d;
+  font-weight:800;font-size:16px;letter-spacing:-.5px;
+  box-shadow:0 6px 18px rgba(47,227,161,.22);
+}
+.brand b{display:block;font-size:15px;letter-spacing:.01em}
+.brand small{display:block;color:var(--dim);font-size:11px;margin-top:2px;letter-spacing:.02em}
+nav{padding:4px 10px 12px;overflow-y:auto;flex:1;min-height:0}
+.grp{margin:10px 0 3px;padding:0 8px;color:var(--dim);font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.16em}
+.item{
+  width:100%;display:flex;align-items:center;gap:10px;padding:7px 9px;margin:1px 0;
+  background:none;border:0;border-radius:8px;cursor:pointer;text-align:left;color:var(--muted);
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease);
+}
+.item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.item:active{transform:translateY(.5px)}
+.item .tag{
+  width:34px;flex:none;text-align:center;padding:2px 0;border-radius:6px;
+  font:600 10px/1.6 var(--mono);letter-spacing:.02em;
+  color:var(--muted);background:rgba(255,255,255,.045);border:1px solid transparent;
+}
+.item.on{background:var(--accent-soft);color:var(--text)}
+.item.on .tag{color:var(--accent);border-color:rgba(47,227,161,.28);background:rgba(47,227,161,.08)}
+.item .nm{font-size:13px}
+.railfoot{border-top:1px solid var(--line);padding:14px 16px 16px;display:grid;gap:12px}
+.auth{display:flex;align-items:flex-start;gap:9px;cursor:pointer;color:var(--muted);font-size:12px;line-height:1.4}
+.auth input{position:absolute;opacity:0;pointer-events:none}
+.sw{width:30px;height:18px;border-radius:99px;background:#1b2731;border:1px solid var(--line2);
+  flex:none;position:relative;transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+  background:#8296a5;transition:transform var(--dur) var(--ease),background var(--dur) var(--ease)}
+.auth input:checked + .sw{background:rgba(47,227,161,.25);border-color:rgba(47,227,161,.55)}
+.auth input:checked + .sw::after{transform:translateX(12px);background:var(--accent)}
+.auth input:focus-visible + .sw{outline:2px solid var(--accent);outline-offset:2px}
+.lab{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:#3b4a56;flex:none}
+.dot.live{background:var(--accent);box-shadow:0 0 0 3px rgba(47,227,161,.16)}
+.lab .grow{flex:1}
+.lab button{
+  background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:6px;
+  padding:3px 9px;font-size:11.5px;cursor:pointer;color:var(--text);
+  transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease);
+}
+.lab button:hover{border-color:var(--accent);background:rgba(47,227,161,.1)}
+
+/* ---------- 主区 ---------- */
+main{padding:26px 34px 60px;max-width:1100px;width:100%}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:18px}
+.top h1{margin:0;font-size:22px;letter-spacing:-.01em;font-weight:650}
+.top p{margin:5px 0 0;color:var(--muted);font-size:13px;max-width:60ch}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.pill{
+  font:500 11px/1 var(--mono);color:var(--muted);padding:6px 9px;border:1px solid var(--line);
+  border-radius:99px;background:var(--panel2);white-space:nowrap;
+}
+.pill.warn{color:var(--amber);border-color:rgba(242,181,68,.3)}
+.pill.good{color:var(--accent);border-color:rgba(47,227,161,.3)}
+.pill.link{color:var(--accent);border-color:rgba(47,227,161,.35);text-decoration:none;background:rgba(47,227,161,.06)}
+.pill.link:hover{background:rgba(47,227,161,.13);border-color:rgba(47,227,161,.6)}
+.topright{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.doclink{display:inline-block;margin-top:7px;font-size:12px;color:var(--accent);text-decoration:none;opacity:.9}
+.doclink:hover{text-decoration:underline;opacity:1}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.field{display:grid;gap:6px;min-width:0}
+.field.wide{grid-column:1/-1}
+.field > label{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.field input[type=text],.field input[type=number],.field select,.field textarea{
+  width:100%;background:#0a1015;border:1px solid var(--line2);border-radius:8px;
+  padding:9px 11px;color:var(--text);outline:none;
+  transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease),background var(--dur) var(--ease);
+}
+.field textarea{resize:vertical;min-height:74px;font-family:var(--mono);font-size:12.5px;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:rgba(47,227,161,.55);box-shadow:0 0 0 3px rgba(47,227,161,.10);background:#0b1218;
+}
+.field input::placeholder,.field textarea::placeholder{color:#44535f}
+.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;padding-top:4px}
+.check input{accent-color:var(--accent);width:15px;height:15px}
+.actions{display:flex;align-items:center;gap:14px;margin-top:16px}
+.run{
+  display:inline-flex;align-items:center;gap:10px;border:0;border-radius:9px;cursor:pointer;
+  background:var(--accent);color:var(--accent-ink);font-weight:650;font-size:13.5px;padding:9px 18px;
+  transition:filter var(--dur) var(--ease),transform var(--dur) var(--ease),opacity var(--dur) var(--ease);
+}
+.run:hover{filter:brightness(1.06)}
+.run:active{transform:translateY(1px)}
+.run:disabled{opacity:.55;cursor:progress}
+.run kbd{font:500 10.5px var(--mono);opacity:.62;border:1px solid rgba(5,32,24,.25);border-radius:4px;padding:1px 4px}
+.timer{font:12px var(--mono);color:var(--dim)}
+.spin{width:13px;height:13px;border-radius:50%;border:2px solid rgba(5,32,24,.25);border-top-color:var(--accent-ink);
+  animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- 结果 ---------- */
+.result{margin-top:18px;min-height:120px}
+.empty{
+  border:1px dashed var(--line2);border-radius:14px;padding:38px 20px;text-align:center;color:var(--dim);
+  font-size:13px;
+}
+.empty b{color:var(--muted);font-weight:600}
+.rhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 12px}
+.state{font:600 11px/1 var(--mono);padding:6px 9px;border-radius:6px;letter-spacing:.04em}
+.state.ok{color:var(--accent);background:rgba(47,227,161,.10);border:1px solid rgba(47,227,161,.25)}
+.state.bad{color:var(--red);background:rgba(255,97,97,.10);border:1px solid rgba(255,97,97,.28)}
+.summary{font-size:13.5px;color:var(--text)}
+.elapsed{margin-left:auto;font:11.5px var(--mono);color:var(--dim)}
+.card{
+  position:relative;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  padding:12px 14px 12px 17px;margin-bottom:9px;overflow:hidden;
+  animation:rise .24s var(--ease) both;
+}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--dim)}
+.card.high::before{background:var(--red)}
+.card.medium::before{background:var(--amber)}
+.card.low::before{background:var(--blue)}
+.card.info::before{background:#38505f}
+.card .ct{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.sev{font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card.high .sev{color:var(--red)} .card.medium .sev{color:var(--amber)} .card.low .sev{color:var(--blue)}
+.card .ct b{font-size:13px;font-weight:600}
+.card .cd{margin:2px 0 0;color:var(--muted);font-size:12.5px;word-break:break-word}
+.card .cd.pre{white-space:pre-wrap;font-family:var(--mono);font-size:12px;line-height:1.5;color:#a9bccb;
+  max-height:260px;overflow:auto}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin-top:8px;font:11.5px/1.6 var(--mono);color:var(--dim)}
+.meta dt{color:#546675}
+.meta dd{margin:0;color:#93a8b8;word-break:break-all}
+.term{
+  background:#070b0e;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0 0;
+  font:11.5px/1.55 var(--mono);color:#a9bccb;white-space:pre-wrap;word-break:break-word;
+  max-height:420px;overflow:auto;
+}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.runbar{height:2px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:14px;display:none}
+.runbar.live{display:block}
+.runbar i{display:block;height:100%;width:35%;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:slide 1.1s var(--ease) infinite}
+@keyframes slide{from{transform:translateX(-110%)}to{transform:translateX(320%)}}
+
+/* ---------- 历史 ---------- */
+.hist{margin-top:26px}
+.hist h2{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--dim);margin:0 0 8px;font-weight:600}
+.hist ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.hist button{
+  width:100%;display:flex;gap:12px;align-items:baseline;background:none;border:0;border-radius:8px;
+  padding:7px 9px;cursor:pointer;color:var(--muted);text-align:left;
+  transition:background var(--dur) var(--ease),color var(--dur) var(--ease);
+}
+.hist button:hover{background:rgba(255,255,255,.035);color:var(--text)}
+.hist .t{font:11px var(--mono);color:var(--dim);flex:none}
+.hist .m{font:11px var(--mono);color:var(--blue);flex:none}
+.hist .s{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .s.bad{color:var(--red)}
+
+@media (max-width:880px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;min-width:0}
+  nav{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;padding:2px 14px 10px;
+    min-width:0;max-width:100vw;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav::-webkit-scrollbar{display:none}
+  nav > div{display:contents}
+  .grp{display:none}
+  .item{width:auto;flex:none;white-space:nowrap;padding:7px 10px}
+  .item .nm{font-size:12.5px}
+  .railfoot{grid-template-columns:1fr auto;align-items:center;gap:10px}
+  main{padding:20px 18px 48px}
+  .form{grid-template-columns:1fr}
+  .top{flex-direction:column;gap:10px}
+  .pills{justify-content:flex-start}
+  .topright{justify-content:flex-start}
+  .top h1{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .runbar.live i{width:100%;background:var(--accent)}
+}
+.topright .quit{cursor:pointer;font:inherit;font-size:11px;padding:6px 10px;border-radius:999px;
+  border:1px solid var(--line2);background:transparent;color:var(--dim);white-space:nowrap}
+.topright .quit:hover{color:var(--red);border-color:var(--red)}
+.stopped{min-height:100vh;display:grid;place-content:center;gap:10px;text-align:center;
+  color:var(--fg);font:600 20px/1.5 var(--sans)}
+.stopped span{font-weight:400;font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="logo">M</div>
+      <div><b>MiniRecon</b><small id="verline">v0.2.1 · 仅授权目标</small></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="railfoot">
+      <label class="auth" title="公网目标必须勾选，内网/本机自动放行">
+        <input type="checkbox" id="auth">
+        <span class="sw"></span>
+        <span>我已获得目标授权<br><span style="color:var(--dim);font-size:11px">公网目标必须勾选</span></span>
+      </label>
+      <div class="lab">
+        <span class="dot" id="labdot"></span>
+        <span class="grow" id="labtext">靶场未启动</span>
+        <button id="labbtn" type="button">启动</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div>
+        <h1 id="ptitle">端口扫描</h1>
+        <p id="pdesc"></p>
+        <a class="doclink" id="doclink" href="/docs/index.html" target="_blank" rel="noreferrer">本模块教程 →</a>
+      </div>
+      <div class="topright">
+        <a class="pill link" href="/docs/index.html" target="_blank" rel="noreferrer">模块手册 ↗</a>
+        <div class="pills" id="pills"></div>
+        <button id="quit" type="button" class="quit">停止服务</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <form class="form" id="form" autocomplete="off" onsubmit="return false"></form>
+      <div class="actions">
+        <button class="run" id="run" type="submit">
+          <span id="runlabel">运行</span>
+          <kbd>⌘↵</kbd>
+        </button>
+        <span class="timer" id="timer"></span>
+      </div>
+      <div class="runbar" id="runbar"><i></i></div>
+    </section>
+
+    <section class="result" id="result">
+      <div class="empty">选左侧一个模块，填好目标，按 <b>运行</b>。<br>第一次用可以先点左下角「启动」把本地靶场跑起来。</div>
+    </section>
+
+    <section class="hist">
+      <h2>本次会话</h2>
+      <ul id="hist"><li style="color:var(--dim);font-size:12px">还没有运行记录</li></ul>
+    </section>
+  </main>
+</div>
+
+<script>
+const MODULES = {
+  scan: {group:"侦察", name:"端口扫描", tag:"port", auth:true,
+    desc:"TCP connect 扫端口；目标是 http(s) 时会顺手抓 HTTP 指纹和缺失的安全头。",
+    fields:[
+      {n:"target", l:"目标", v:"127.0.0.1:8765", ph:"IP、域名或 URL，如 127.0.0.1:8765", req:true},
+      {n:"ports", l:"端口", v:"", ph:"留空=常见端口；也可 80,443,8000-8100"},
+      {n:"timeout", l:"单口超时（秒）", v:"1", type:"number"}
+    ]},
+  fingerprint: {group:"侦察", name:"HTTP 指纹", tag:"head", auth:true,
+    desc:"状态码、标题、响应头、技术栈线索和缺失的安全头。",
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/", req:true},
+            {n:"timeout", l:"超时（秒）", v:"8", type:"number"}]},
+  dns: {group:"侦察", name:"DNS 查询", tag:"res", auth:false,
+    desc:"A / AAAA / 反向解析。公网域名可以直接查，不需要授权勾选。",
+    fields:[{n:"host", l:"域名或 IP", v:"example.com", req:true}]},
+  net: {group:"侦察", name:"网络诊断", tag:"net", auth:false,
+    desc:"ping / traceroute / whois，直接调用系统命令。",
+    fields:[{n:"action", l:"动作", type:"select", options:["ping","traceroute","whois"], v:"ping"},
+            {n:"host", l:"目标", v:"127.0.0.1", req:true}]},
+  subdomain: {group:"侦察", name:"子域名枚举", tag:"sub", auth:true,
+    desc:"用内置字典查 DNS 解析，自动排除泛解析；后台、测试环境常在这里暴露。",
+    fields:[{n:"domain", l:"域名", v:"example.com", req:true},
+            {n:"timeout", l:"单次解析超时（秒）", v:"2", type:"number"},
+            {n:"threads", l:"并发", v:"16", type:"number"}]},
+  banner: {group:"侦察", name:"Banner 抓取", tag:"ban", auth:true,
+    desc:"连上去读服务欢迎语（SSH / FTP / Redis / HTTP…），确认端口背后到底是什么。",
+    fields:[{n:"target", l:"目标", v:"127.0.0.1", req:true},
+            {n:"ports", l:"端口", v:"22,80,6379,8000,8765", ph:"留空=常见端口"},
+            {n:"timeout", l:"超时（秒）", v:"3", type:"number"}]},
+  expose: {group:"侦察", name:"暴露面自检", tag:"exp", auth:true,
+    desc:"从攻击者视角看你的入口：PTR 反查、WHOIS 归属、开放端口、banner 和证书暴露了什么。填 self 自动查公网出口 IP。",
+    fields:[{n:"host", l:"你的域名或公网 IP", v:"", ph:"example.com 或 203.0.113.10", req:true},
+            {n:"ports", l:"只测这些端口", v:"", ph:"留空=常见端口"},
+            {n:"timeout", l:"超时（秒）", v:"4", type:"number"}]},
+  shodan: {group:"侦察", name:"Shodan 档案", tag:"shod", auth:false,
+    desc:"免注册、不发包：查 Shodan 公开索引里这个 IP 的历史端口、主机名、指纹和关联 CVE（每周快照）。填 self 查自己的公网出口。",
+    fields:[{n:"host", l:"IP 或域名", v:"1.1.1.1", ph:"example.com 或公网 IP；self = 自己的公网出口", req:true},
+            {n:"timeout", l:"超时（秒）", v:"8", type:"number"}]},
+  assets: {group:"侦察", name:"资产库", tag:"ast", auth:false,
+    desc:"看这个目标的历史快照，自动比出「新开的端口 / 关掉的端口 / banner 变化」。scan 和 banner 跑完会自动入库，不用单独操作。",
+    fields:[{n:"host", l:"目标", v:"127.0.0.1", ph:"IP 或域名", req:true}]},
+  dirb: {group:"Web 探测", name:"目录爆破", tag:"dir", auth:true,
+    desc:"用内置字典探测后台、备份、配置、.git 等常见路径，带软 404 过滤。",
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/", req:true},
+            {n:"timeout", l:"单请求超时（秒）", v:"6", type:"number"}]},
+  ssl: {group:"Web 探测", name:"SSL 证书", tag:"tls", auth:false,
+    desc:"读取证书主体、签发者、有效期和 SHA256 指纹，顺带算是否快过期。",
+    fields:[{n:"host", l:"域名", v:"example.com", req:true},
+            {n:"port", l:"端口", v:"443", type:"number"}]},
+  xss: {group:"Web 探测", name:"XSS 反射", tag:"refl", auth:true,
+    desc:"往查询参数和表单字段注入唯一标记，看是否被原样反射（反射型 XSS 的第一步）。",
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/reflect?q=hello", req:true},
+            {n:"timeout", l:"超时（秒）", v:"8", type:"number"}]},
+  cors: {group:"Web 探测", name:"CORS 检测", tag:"cors", auth:true,
+    desc:"发一个带自定义 Origin 的请求，看服务端是否反射来源、是否允许携带凭证。",
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/api/whoami", req:true},
+            {n:"timeout", l:"超时（秒）", v:"8", type:"number"}]},
+  leak: {group:"Web 探测", name:"信息泄露", tag:"leak", auth:true,
+    desc:"在页面里找 API key、私钥、邮箱、内网地址和注释里的口令线索。只读页面。",
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/leak", req:true},
+            {n:"timeout", l:"超时（秒）", v:"8", type:"number"}]},
+  redirect: {group:"Web 探测", name:"开放重定向", tag:"redir", auth:true,
+    desc:"往常见跳转参数里塞一个外部域名，看服务端会不会把你带去别处。",
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/redirect?to=/", req:true},
+            {n:"timeout", l:"超时（秒）", v:"8", type:"number"}]},
+  tlsconf: {group:"Web 探测", name:"TLS 配置", tag:"tls2", auth:false,
+    desc:"逐版本尝试握手，找过时协议（TLS 1.0/1.1）和弱套件。需要本机 openssl。",
+    fields:[{n:"host", l:"域名", v:"example.com", req:true},
+            {n:"port", l:"端口", v:"443", type:"number"}]},
+  sqli: {group:"注入", name:"SQL 注入", tag:"inj", auth:true,
+    desc:"报错型 + 布尔型检测；URL 参数和页面表单都会试。只做检测，不拖库。",
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/search?q=apple", req:true},
+            {n:"timeout", l:"超时（秒）", v:"8", type:"number"},
+            {n:"no_forms", l:"不测页面表单", v:false, type:"check", wide:true}]},
+  sqlmap: {group:"注入", name:"sqlmap", tag:"map", auth:true,
+    desc:"确认有洞后交给 sqlmap 深挖。接管/文件读写类参数会被拦截。",
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/search?q=apple", req:true},
+            {n:"data", l:"POST 数据", v:"", ph:"可留空，如 username=a&password=b"},
+            {n:"cookie", l:"Cookie", v:"", ph:"可留空"},
+            {n:"args", l:"额外参数", v:"--dbs", type:"textarea", wide:true, ph:"如 --dbs --tables --level=3"}]},
+  flow: {group:"工具箱", name:"一键工作流", tag:"flow", auth:true,
+    desc:"自动跑画像、检测、登录态、双账号越权、接口发现，产出报告草稿和「你只需要做这些」的清单。",
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/", req:true},
+            {n:"ports", l:"端口", v:"", ph:"留空=常见端口；也可 80,443"},
+            {n:"timeout", l:"单请求超时（秒）", v:"8", type:"number"},
+            {n:"login", l:"登录地址", v:"", ph:"如 http://127.0.0.1:8765/login"},
+            {n:"account_a", l:"账号 A", v:"", ph:"user:pass，如 alice:wonderland"},
+            {n:"account_b", l:"账号 B", v:"", ph:"user:pass，如 bob:builder"},
+            {n:"template", l:"资源模板", v:"", ph:"如 …/api/orders?id={id}"},
+            {n:"ids", l:"模板 ID 取值", v:"", ph:"如 1-20,32"},
+            {n:"admin_paths", l:"低权不该进的路径", v:"", ph:"如 /admin,/manage"},
+            {n:"cookie", l:"Cookie", v:"", ph:"已有会话可不填登录"},
+            {n:"cookie_b", l:"第二账号 Cookie", v:"", ph:"越权对比用"},
+            {n:"deep", l:"深度检测（目录 / XSS / SQL 注入）", v:true, type:"check", wide:true}]},
+  audit: {group:"工具箱", name:"一键体检", tag:"aud", auth:true,
+    desc:"输入一个网址，跑一遍信息收集 + 常见漏洞检测，输出攻击面、当前能否复现和下一步命令。",
+    fields:[{n:"url", l:"目标 URL", v:"http://127.0.0.1:8765/", req:true},
+            {n:"ports", l:"端口", v:"", ph:"留空=常见端口；也可 80,443"},
+            {n:"timeout", l:"单请求超时（秒）", v:"8", type:"number"},
+            {n:"deep", l:"深度检测（目录 / XSS / SQL 注入）", v:true, type:"check", wide:true}]},
+  codec: {group:"工具箱", name:"编解码", tag:"enc", auth:false,
+    desc:"哈希、Base64、URL、Hex、ROT13 互转，全在本地算。",
+    fields:[{n:"op", l:"操作", type:"select", v:"sha256",
+             options:["md5","sha1","sha256","sha512","base64","base64-decode","url","url-decode","hex","hex-decode","rot13"]},
+            {n:"text", l:"输入", v:"MiniRecon", type:"textarea", wide:true, req:true}]},
+  jwt: {group:"工具箱", name:"JWT 解析", tag:"tok", auth:false,
+    desc:"把 Header / Payload 解出来看。不校验签名，也不尝试爆破。",
+    fields:[{n:"token", l:"JWT", v:"", type:"textarea", wide:true, ph:"粘贴三段式 token", req:true}]},
+  payload: {group:"工具箱", name:"反向 Shell", tag:"rev", auth:false,
+    desc:"生成常见反向 shell 文本，配合 nc 监听。只生成文本，不执行、不连接。",
+    fields:[{n:"lhost", l:"监听地址", v:"127.0.0.1", req:true},
+            {n:"lport", l:"监听端口", v:"4444", type:"number"}]}
+};
+
+const GROUP_ORDER = ["侦察","Web 探测","注入","工具箱"];
+const DOCS = {scan:"port", fingerprint:"head", dns:"res", net:"net", subdomain:"sub",
+  banner:"ban", expose:"exp", shodan:"shod", assets:"ast", dirb:"dir", ssl:"tls", xss:"refl", cors:"cors", leak:"leak",
+  redirect:"redir", tlsconf:"tls2", sqli:"inj", sqlmap:"sqlmap-tutorial", audit:"audit",
+  flow:"flow", codec:"enc", jwt:"tok", payload:"rev"};
+const SEV_LABEL = {high:"高危", medium:"中危", low:"低危", info:"信息"};
+const SEV_RANK = {high:0, medium:1, low:2, info:3};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let current = "scan";
+let running = false;
+let history = [];
+const values = {};
+const authEl = $("auth");
+
+// ---------- 侧栏 ----------
+for (const group of GROUP_ORDER) {
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `<div class="grp">${group}</div>`;
+  for (const [id, mod] of Object.entries(MODULES)) {
+    if (mod.group !== group) continue;
+    const b = document.createElement("button");
+    b.className = "item"; b.type = "button"; b.dataset.id = id;
+    b.innerHTML = `<span class="tag">${esc(mod.tag)}</span><span class="nm">${esc(mod.name)}</span>`;
+    b.onclick = () => select(id);
+    wrap.appendChild(b);
+  }
+  $("nav").appendChild(wrap);
+}
+
+function select(id) {
+  current = id;
+  const mod = MODULES[id];
+  document.querySelectorAll(".item").forEach(el => el.classList.toggle("on", el.dataset.id === id));
+  $("ptitle").textContent = mod.name;
+  $("pdesc").textContent = mod.desc;
+  $("doclink").href = "/docs/" + (DOCS[id] || "index") + ".html";
+  renderForm(mod);
+  $("result").innerHTML = `<div class="empty">填好参数，按 <b>运行</b>。当前模块：<b>${esc(mod.name)}</b></div>`;
+  $("timer").textContent = "";
+}
+
+function renderForm(mod) {
+  const form = $("form");
+  form.innerHTML = "";
+  const saved = values[current] || {};
+  for (const f of mod.fields) {
+    const wrap = document.createElement("div");
+    wrap.className = "field" + (f.wide || f.type === "textarea" ? " wide" : "");
+    const v = f.n in saved ? saved[f.n] : f.v;
+    if (f.type === "check") {
+      wrap.innerHTML = `<label class="check"><input type="checkbox" id="f_${f.n}" ${v ? "checked" : ""}> ${esc(f.l)}</label>`;
+    } else if (f.type === "select") {
+      wrap.innerHTML = `<label for="f_${f.n}">${esc(f.l)}</label>
+        <select id="f_${f.n}">${f.options.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+    } else if (f.type === "textarea") {
+      wrap.innerHTML = `<label for="f_${f.n}">${esc(f.l)}</label>
+        <textarea id="f_${f.n}" placeholder="${esc(f.ph || "")}">${esc(v)}</textarea>`;
+    } else {
+      wrap.innerHTML = `<label for="f_${f.n}">${esc(f.l)}${f.req ? "" : "（可选）"}</label>
+        <input id="f_${f.n}" type="${f.type === "number" ? "number" : "text"}"
+          value="${esc(v)}" placeholder="${esc(f.ph || "")}">`;
+    }
+    form.appendChild(wrap);
+  }
+}
+
+function gather() {
+  const mod = MODULES[current];
+  const out = {};
+  for (const f of mod.fields) {
+    const el = $("f_" + f.n);
+    if (!el) continue;
+    if (f.type === "check") out[f.n] = el.checked;
+    else if (f.type === "number") out[f.n] = el.value === "" ? "" : Number(el.value);
+    else out[f.n] = el.value.trim();
+  }
+  out.authorized = authEl.checked;
+  values[current] = {...(values[current] || {}), ...out};
+  return out;
+}
+
+// ---------- 运行 ----------
+async function run() {
+  if (running) return;
+  const mod = MODULES[current];
+  const params = gather();
+  const missing = (mod.fields || []).find(f => f.req && !String(params[f.n] ?? "").trim());
+  if (missing) { flash(`${missing.l} 不能为空`); return; }
+
+  running = true;
+  const t0 = performance.now();
+  $("run").disabled = true;
+  $("runlabel").textContent = "运行中";
+  $("runbar").classList.add("live");
+  $("timer").textContent = "0.0s";
+  const tick = setInterval(() => { $("timer").textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s"; }, 100);
+
+  try {
+    const resp = await fetch("/api/run", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-MiniRecon": "1"},
+      body: JSON.stringify({module: current, params})
+    });
+    const data = await resp.json();
+    data.elapsed = data.elapsed ?? ((performance.now() - t0) / 1000).toFixed(2);
+    render(data);
+    addHistory(data, mod);
+  } catch (err) {
+    render({ok:false, summary:"请求失败：" + err.message, cards:[], text:""});
+  } finally {
+    clearInterval(tick);
+    running = false;
+    $("run").disabled = false;
+    $("runlabel").textContent = "运行";
+    $("runbar").classList.remove("live");
+    $("timer").textContent = ((performance.now() - t0) / 1000).toFixed(2) + "s";
+  }
+}
+
+function flash(msg) {
+  const r = $("result");
+  r.innerHTML = `<div class="empty">${esc(msg)}</div>`;
+}
+
+function render(data) {
+  const cards = (data.cards || []).slice().sort((a, b) => (SEV_RANK[a.severity] ?? 9) - (SEV_RANK[b.severity] ?? 9));
+  const head = `<div class="rhead">
+    <span class="state ${data.ok === false ? "bad" : "ok"}">${data.ok === false ? "未完成" : "完成"}</span>
+    <span class="summary">${esc(data.summary || "")}</span>
+    <span class="elapsed">${esc(data.elapsed ?? "")}s</span>
+  </div>`;
+  const body = cards.map(c => {
+    const detail = String(c.detail || "");
+    const cls = detail.includes("\n") ? "cd pre" : "cd";
+    const meta = Object.entries(c.meta || {}).filter(([k]) => k !== "target");
+    return `<article class="card ${esc(c.severity || "info")}" style="animation-delay:${Math.min(120, cards.indexOf(c) * 24)}ms">
+      <div class="ct"><span class="sev">${esc(SEV_LABEL[c.severity] || c.severity || "信息")}</span><b>${esc(c.title)}</b></div>
+      ${detail ? `<p class="${cls}">${esc(detail)}</p>` : ""}
+      ${meta.length ? `<dl class="meta">${meta.map(([k, v]) =>
+        `<dt>${esc(k)}</dt><dd>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</dd>`).join("")}</dl>` : ""}
+    </article>`;
+  }).join("");
+  const text = data.text ? `<pre class="term">${esc(data.text)}</pre>` : "";
+  const none = (!cards.length && !data.text)
+    ? `<div class="empty">没有发现明显问题。</div>` : "";
+  $("result").innerHTML = head + body + text + none;
+}
+
+// ---------- 历史 ----------
+function addHistory(data, mod) {
+  const entry = {title: mod.name, ok: data.ok, summary: data.summary || "", data, t: new Date()};
+  history.unshift(entry);
+  history = history.slice(0, 8);
+  $("hist").innerHTML = history.map((e, i) => `
+    <li><button type="button" onclick="restore(${i})">
+      <span class="t">${e.t.toTimeString().slice(0, 8)}</span>
+      <span class="m">${esc(e.title)}</span>
+      <span class="s ${e.ok === false ? "bad" : ""}">${esc(e.summary)}</span>
+    </button></li>`).join("");
+}
+function restore(i) {
+  const e = history[i];
+  if (e) render(e.data);
+}
+window.restore = restore;
+
+// ---------- 靶场 ----------
+async function loadState() {
+  try {
+    const r = await fetch("/api/state");
+    const s = await r.json();
+    $("verline").textContent = `v${s.version} · 仅授权目标`;
+    $("pills").innerHTML = [
+      `<span class="pill">Python ${esc(s.python)}</span>`,
+      s.sqlmap ? `<span class="pill good">sqlmap 已装</span>` : `<span class="pill warn">sqlmap 未装</span>`,
+      `<span class="pill">127.0.0.1 only</span>`
+    ].join("");
+    updateLab(s.lab);
+  } catch (e) { /* 服务刚起时忽略 */ }
+}
+function updateLab(lab) {
+  $("labdot").classList.toggle("live", !!lab.running);
+  $("labtext").innerHTML = lab.running
+    ? `靶场 <a href="${esc(lab.url)}" target="_blank" style="color:var(--accent);text-decoration:none">:${lab.port}</a>`
+    : "靶场未启动";
+  $("labbtn").textContent = lab.running ? "停止" : "启动";
+  $("labbtn").dataset.on = lab.running ? "1" : "0";
+}
+async function toggleLab() {
+  const on = $("labbtn").dataset.on === "1";
+  $("labbtn").disabled = true;
+  try {
+    const r = await fetch("/api/lab", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-MiniRecon": "1"},
+      body: JSON.stringify({action: on ? "stop" : "start"})
+    });
+    updateLab(await r.json());
+  } finally { $("labbtn").disabled = false; }
+}
+setInterval(async () => {
+  try {
+    const r = await fetch("/api/lab");
+    updateLab(await r.json());
+  } catch (e) {}
+}, 5000);
+
+// ---------- 事件 ----------
+authEl.checked = localStorage.getItem("minirecon.auth") === "1";
+authEl.addEventListener("change", () => localStorage.setItem("minirecon.auth", authEl.checked ? "1" : "0"));
+$("run").addEventListener("click", run);
+$("labbtn").addEventListener("click", toggleLab);
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); run(); }
+});
+
+select("scan");
+loadState();
+
+document.getElementById("quit").addEventListener("click", async () => {
+  if (!confirm("停止 MiniRecon 后台服务？正在跑的任务会中断，靶场会一起关掉。")) return;
+  try {
+    await fetch("/api/quit", {method:"POST", headers:{"X-MiniRecon":"1","Content-Type":"application/json"}, body:"{}"});
+  } catch (e) {}
+  document.body.innerHTML = '<div class="stopped">后台服务已停止<span>关掉这个页面即可；下次双击 MiniRecon.app 重新启动。</span></div>';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编解码 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem active" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>工具箱<span>/</span>编解码</div>
+<h1><span class="h1tag">enc</span>编解码</h1>
+<div class="pills"><span class="pill">工具箱</span><span class="pill ok">无需授权</span></div>
+<p class="lead">本地算哈希、做 Base64/URL/Hex/ROT13 编解码；结果不经过任何外部服务。</p>
+<p>手工造 payload、看 Cookie、转 JWT 片段时常要来回编解码；这里一页完成，省得切工具。</p><p>全部本地计算，不碰目标、不需要授权勾选。</p>
+
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>操作</td><td class="mono">sha256</td><td>11 个操作：md5 / sha1 / sha256 / sha512 / base64 / base64-decode / url / url-decode / hex / hex-decode / rot13。</td><td class="mono">--op</td></tr><tr><td>输入</td><td class="mono">MiniRecon</td><td>要转换的原文；解码类操作就贴编码后的字符串。</td><td class="mono">位置参数</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>算 sha256</h3></div><div class="exb"><div class="fill"><span class="k">操作</span><code>sha256</code></div><div class="fill"><span class="k">输入</span><code>MiniRecon</code></div><pre class="cmd"><code>python3 minirecon.py codec MiniRecon --op sha256</code></pre><p class="expect"><b>预期：</b><code>8d868cef8a50f5e5b4d59c88f5ff5b1782c3c546f6e48a71af57fb8e897f140d</code>。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>Base64 编码</h3></div><div class="exb"><div class="fill"><span class="k">操作</span><code>base64</code></div><div class="fill"><span class="k">输入</span><code>MiniRecon</code></div><pre class="cmd"><code>python3 minirecon.py codec MiniRecon --op base64</code></pre><p class="expect"><b>预期：</b><code>TWluaUthbGk=</code>；反向解码选 <code>base64-decode</code>，输入反过来。</p></div></section><section class="ex"><div class="exh"><span class="exn">03</span><h3>URL 编码中文</h3></div><div class="exb"><div class="fill"><span class="k">操作</span><code>url</code></div><div class="fill"><span class="k">输入</span><code>中文 空格</code></div><pre class="cmd"><code>python3 minirecon.py codec &quot;中文 空格&quot; --op url</code></pre><p class="expect"><b>预期：</b><code>%E4%B8%AD%E6%96%87%20%E7%A9%BA%E6%A0%BC</code>；解码选 <code>url-decode</code>。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>结果</b> info：转换后的字符串或哈希；哈希固定长度，编码长度随输入变。</li><li><b>解码失败</b> low：输入不是合法的 Base64 / URL / Hex，例如长度不对、含非法字符。</li><li><b>ROT13 结果</b> info：只换字母，中文和数字原样保留。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>哈希不可逆：sha256 不能「解码」，只能撞字典。</li><li>URL 编码按 UTF-8；GBK 老站复制过去可能不兼容。</li><li>rot13 只对英文字母生效，别拿它当加密。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="tok.html"><span>tok</span>JWT 解析</a><a href="sqlmap-tutorial.html"><span>map</span>sqlmap</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

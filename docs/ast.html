@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资产库 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem active" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>侦察<span>/</span>资产库</div>
+<h1><span class="h1tag">ast</span>资产库</h1>
+<div class="pills"><span class="pill">侦察</span><span class="pill ok">无需授权</span></div>
+<p class="lead">把每次 scan / banner / expose 的观测存成本地快照；同一个目标再扫一次，自动比出新增了哪些端口、关掉了哪些、banner 和 Server 头变没变。数据存在本地 SQLite（cache/assets.db），不联网、不上传。</p>
+<p>单次扫描只回答「现在有什么」。资产库回答「变了什么」——新开的端口往往才是真正的风险信号。</p><p>扫描完自动入库，不需要额外操作；每次扫描留一张快照，每个目标自动只保留最近 200 张，天天扫同一台机器也不会把库撑大。</p><p>只用标准库 sqlite3：和项目其他部分一样零依赖，删掉 cache/assets.db 就等于清空。</p>
+<div class="note">控制台里只有「目标」一个输入框，看的是最近两张快照的差异；列目标、看历史、清理旧快照用命令行 <code>assets list / show / prune</code>。</div>
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>目标</td><td class="mono">127.0.0.1</td><td>填 scan / banner / expose 跑过的那个目标（IP 或域名），大小写和末尾斜杠都会被规整。</td><td class="mono">位置参数</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>看最近一次变化</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>127.0.0.1</code></div><pre class="cmd"><code>python3 minirecon.py assets diff 127.0.0.1</code></pre><p class="expect"><b>预期：</b>先打印两张快照的编号、时间、来源，再按 <code>+ 新增 / - 消失 / ~ 变化</code> 列出差异；两次完全一致时输出「两次快照完全一致」。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>列出所有有快照的目标</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>（命令行）</code></div><pre class="cmd"><code>python3 minirecon.py assets list</code></pre><p class="expect"><b>预期：</b>表格列出目标、快照数、最近一张快照的观测数、最后活动时间。</p></div></section><section class="ex"><div class="exh"><span class="exn">03</span><h3>清理旧快照</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>（命令行）</code></div><pre class="cmd"><code>python3 minirecon.py assets prune --keep 20</code></pre><p class="expect"><b>预期：</b>每个目标只保留最近 20 张快照，其余连同观测一起删除，并报告删了多少张。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>新增（+）</b> medium：上次没有、这次有的端口 / banner / 头。新开的端口最值得看。</li><li><b>消失（-）</b> info：上次有、这次没有。可能是服务关了、防火墙规则变了，也可能是这次没扫到。</li><li><b>变化（~）</b> low：同一个 key 的值变了，例如 <code>OpenSSH_8.9 → OpenSSH_9.6</code>、<code>nginx/1.18 → nginx/1.24</code>。</li><li><b>快照数不足</b> info：第一次扫只有一张快照，再扫一次才有 diff 可看。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>diff 只反映「扫到的端口集合」：这次少扫了几个端口，也会显示成「消失」，别误判成服务下线。</li><li>banner 可能带时间戳 / 随机串（例如 SMTP 欢迎语、某些自定义服务），会造成「每次都变」的假阳性。</li><li>资产库是本地旁路，写库失败不会影响扫描结果；但删掉 <code>cache/assets.db</code> 就真的没有历史了。</li><li>它不会替你判断风险：新开端口是信息，不是漏洞结论，仍需 banner / expose / 人工确认。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="port.html"><span>port</span>端口扫描</a><a href="ban.html"><span>ban</span>Banner 抓取</a><a href="exp.html"><span>exp</span>暴露面自检</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

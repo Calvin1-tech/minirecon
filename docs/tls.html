@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSL 证书 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem active" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>Web 探测<span>/</span>SSL 证书</div>
+<h1><span class="h1tag">tls</span>SSL 证书</h1>
+<div class="pills"><span class="pill">Web 探测</span><span class="pill ok">无需授权</span></div>
+<p class="lead">连 443（或指定端口）取证书，看主体、签发者、有效期和指纹。</p>
+<p>证书过期、自签、域名不匹配是线上最常见的「看起来挂了」原因；它比浏览器早一步给出具体日期和签发者。</p><p>只读证书，不做握手强度测试；协议版本和弱套件交给「TLS 配置」模块。</p>
+
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>域名</td><td class="mono">example.com</td><td>只填主机名，不要带 <code>https://</code> 或路径。</td><td class="mono">位置参数</td></tr><tr><td>端口</td><td class="mono">443</td><td>标准 HTTPS 就 443；非标准端口自己填。</td><td class="mono">--port</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>看一个公网站点的证书</h3></div><div class="exb"><div class="fill"><span class="k">域名</span><code>example.com</code></div><div class="fill"><span class="k">端口</span><code>443</code></div><pre class="cmd"><code>python3 minirecon.py ssl example.com</code></pre><p class="expect"><b>预期：</b>CN=example.com；签发者 Cloudflare TLS Issuing ECC CA 3；有效期 2026-11-24 → 2027-02-22；SHA256 指纹 <code>56:98:69:…:52:20</code>；剩余约 76 天。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>非 443 的 HTTPS 端口</h3></div><div class="exb"><div class="fill"><span class="k">域名</span><code>127.0.0.1</code></div><div class="fill"><span class="k">端口</span><code>8765</code></div><pre class="cmd"><code>python3 minirecon.py ssl 127.0.0.1 --port 8765</code></pre><p class="expect"><b>预期：</b>读取失败：<code>无法读取证书 … wrong version number</code>——因为 8765 是纯 HTTP，正常现象，不是证书过期。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>证书信息</b> info：主题、签发者、notBefore/notAfter、SHA256 指纹，剩余天数在 detail 里。</li><li><b>即将过期</b> medium：剩余少于 30 天。</li><li><b>已过期</b> high：剩余 ≤ 0 天。</li><li><b>无法读取证书</b> low / 错误：端口没开、不是 TLS、证书链读不到，或网络不通。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>读到证书不代表浏览器会信任它：链、吊销、CT 都不在检查范围。</li><li>默认端口 443；非标准 HTTPS 端口不填就只能连 443。</li><li>纯 HTTP 端口连它必然失败，这是预期不是 bug。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="tls2.html"><span>tls2</span>TLS 配置</a><a href="head.html"><span>head</span>HTTP 指纹</a><a href="exp.html"><span>exp</span>暴露面自检</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MiniKali · sqlmap 使用教程 — 参数怎么填</title>
+<style>
+:root{
+  --bg:#080b0e; --bg2:#0b1116; --panel:#0e151c; --panel2:#111a22;
+  --line:#1b2733; --line2:#26374a;
+  --text:#dbe6ef; --muted:#93a8ba; --dim:#617789;
+  --accent:#2fe3a1; --accent-dim:rgba(47,227,161,.10);
+  --blue:#5bb8ff; --amber:#f5b942; --red:#ff6b6b;
+  --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:88px}
+body{
+  margin:0; background:radial-gradient(1100px 520px at 18% -8%, rgba(47,227,161,.10), transparent 62%), var(--bg);
+  color:var(--text); font:15px/1.72 var(--sans); -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(47,227,161,.28)}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1060px; margin:0 auto; padding:0 24px}
+code{
+  font-family:var(--mono); font-size:12.5px; color:#b9ecd8;
+  background:rgba(255,255,255,.045); border:1px solid var(--line);
+  padding:1px 6px; border-radius:6px; word-break:break-word;
+}
+kbd{
+  font-family:var(--mono); font-size:11px; color:var(--muted);
+  border:1px solid var(--line2); border-bottom-width:2px; border-radius:5px;
+  padding:0 5px; background:var(--panel2);
+}
+/* hero */
+.hero{padding:58px 0 22px; border-bottom:1px solid var(--line); background:linear-gradient(180deg, rgba(47,227,161,.035), transparent 70%)}
+.eyebrow{display:inline-flex; align-items:center; gap:8px; font:600 11px var(--mono); letter-spacing:.14em; color:var(--accent); text-transform:uppercase}
+.eyebrow .dot{width:7px; height:7px; border-radius:2px; background:var(--accent); box-shadow:0 0 12px rgba(47,227,161,.8)}
+.hero h1{margin:14px 0 10px; font-size:clamp(30px,4.4vw,44px); line-height:1.15; letter-spacing:-.02em}
+.hero h1 em{font-style:normal; color:var(--accent)}
+.hero .sub{margin:0; max-width:640px; color:var(--muted); font-size:15.5px}
+.hero .sub code{font-size:12px}
+.meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+.meta span{font:12px var(--mono); color:var(--muted); border:1px solid var(--line); background:rgba(255,255,255,.02); border-radius:999px; padding:4px 11px}
+.meta span code{background:none; border:none; padding:0; color:var(--accent)}
+/* toc */
+.toc{position:sticky; top:0; z-index:20; background:rgba(8,11,14,.86); backdrop-filter:blur(12px); border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex; gap:4px; overflow-x:auto; padding-top:9px; padding-bottom:9px; scrollbar-width:none}
+.toc .wrap::-webkit-scrollbar{display:none}
+.toc a{flex:none; font:12px var(--mono); color:var(--muted); padding:5px 10px; border-radius:7px; border:1px solid transparent; white-space:nowrap}
+.toc a:hover{color:var(--text); background:var(--panel); text-decoration:none}
+.toc a span{color:var(--dim); margin-right:5px}
+/* main */
+main{padding:26px 24px 90px}
+section{margin:52px 0; scroll-margin-top:96px}
+h2{display:flex; align-items:center; gap:11px; margin:0 0 6px; font-size:21px; letter-spacing:-.01em}
+h2 .num{font:600 12px var(--mono); color:var(--accent); border:1px solid rgba(47,227,161,.32); background:var(--accent-dim); border-radius:7px; padding:3px 8px}
+h3{margin:26px 0 10px; font-size:15.5px; color:var(--text)}
+p{margin:10px 0; color:var(--muted)}
+p.lead{color:var(--text); font-size:15px}
+strong{color:var(--text); font-weight:600}
+/* quick */
+.quick{margin:30px 0 0; display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+.quick div{border:1px solid var(--line); background:var(--panel); border-radius:var(--r); padding:13px 15px}
+.quick b{display:block; font:600 11px var(--mono); color:var(--accent); letter-spacing:.08em; margin-bottom:4px}
+.quick p{margin:0; font-size:13px; color:var(--muted)}
+/* tables */
+.tbl{width:100%; border-collapse:separate; border-spacing:0; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; margin:16px 0; font-size:13.5px}
+.tbl th{background:var(--panel2); text-align:left; padding:10px 13px; font-size:11.5px; letter-spacing:.06em; color:var(--dim); font-weight:600; text-transform:uppercase}
+.tbl td{padding:10px 13px; border-top:1px solid var(--line); vertical-align:top; color:var(--muted)}
+.tbl td:first-child{color:var(--text)}
+.tbl td code{white-space:normal}
+.tbl tr:hover td{background:rgba(255,255,255,.015)}
+/* cards */
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:13px; margin:16px 0}
+.card{border:1px solid var(--line); border-radius:var(--r); background:linear-gradient(180deg, rgba(255,255,255,.018), transparent 42%), var(--panel); padding:15px 17px}
+.card h3{margin:0 0 7px; font-size:14px; display:flex; align-items:center; gap:8px}
+.card .tag{font:600 10px var(--mono); letter-spacing:.05em; color:var(--accent); border:1px solid rgba(47,227,161,.3); background:var(--accent-dim); border-radius:5px; padding:1px 6px}
+.card p{margin:6px 0 0; font-size:13px; color:var(--muted)}
+.card ol,.card ul{margin:8px 0 0; padding-left:18px; font-size:13px; color:var(--muted)}
+.card li{margin:4px 0}
+.card li code{font-size:12px}
+/* callouts */
+.callout{display:flex; gap:10px; padding:12px 15px; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:10px; background:var(--accent-dim); font-size:13.5px; color:#c6d5e0; margin:16px 0}
+.callout strong{color:var(--text)}
+.callout.info{border-left-color:var(--blue); background:rgba(91,184,255,.06)}
+.callout.warn{border-left-color:var(--amber); background:rgba(245,185,66,.06)}
+.callout.danger{border-left-color:var(--red); background:rgba(255,107,107,.06)}
+.callout .ico{flex:none; font-size:14px; line-height:1.5}
+.callout p{margin:0; color:inherit}
+/* checks */
+.checks{list-style:none; margin:12px 0; padding:0; display:grid; gap:7px}
+.checks li{position:relative; padding-left:26px; color:var(--muted); font-size:13.5px}
+.checks li::before{content:"✓"; position:absolute; left:0; top:0; color:var(--accent); font-weight:700}
+/* pre */
+pre{position:relative; margin:14px 0; padding:15px 17px; background:#070c11; border:1px solid var(--line); border-radius:11px; overflow-x:auto}
+pre code{background:none; border:none; padding:0; color:#c9d7e2; font-size:12.6px; line-height:1.66; white-space:pre}
+pre .cmt{color:#5c7386}
+pre .flag{color:#7fd3ff}
+pre .val{color:#f0c987}
+pre .ok{color:var(--accent)}
+.copy{position:absolute; top:8px; right:8px; font:11px var(--mono); color:var(--muted); background:rgba(17,26,34,.92); border:1px solid var(--line2); border-radius:6px; padding:3px 9px; cursor:pointer}
+.copy:hover{color:var(--accent); border-color:rgba(47,227,161,.4)}
+/* scenario */
+.scenario{border:1px solid var(--line); border-radius:14px; overflow:hidden; margin:18px 0; background:var(--panel)}
+.sc-head{display:flex; align-items:center; gap:10px; padding:11px 16px; background:var(--panel2); border-bottom:1px solid var(--line)}
+.sc-head .badge{font:600 10.5px var(--mono); letter-spacing:.06em; padding:2px 7px; border-radius:5px; border:1px solid}
+.badge.get{color:#7fd3ff; border-color:rgba(91,184,255,.35); background:rgba(91,184,255,.08)}
+.badge.post{color:#ffd27f; border-color:rgba(245,185,66,.35); background:rgba(245,185,66,.08)}
+.sc-title{font-size:13.5px; color:var(--text)}
+.sc-title code{font-size:12px}
+.fields{display:grid; grid-template-columns:96px 1fr}
+.fl{font:12px var(--mono); color:var(--dim); padding:9px 12px 9px 16px; border-bottom:1px solid rgba(27,39,51,.65); display:flex; align-items:center}
+.fv{padding:9px 14px; border-bottom:1px solid rgba(27,39,51,.65); font-size:13px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.fv code{font-size:12.3px}
+.fv.empty{color:var(--dim); font-size:12.5px}
+.expect{padding:11px 16px; font-size:13px; color:var(--muted); background:rgba(47,227,161,.035)}
+.expect b{color:var(--accent); font-weight:600}
+/* steps */
+.steps{list-style:none; counter-reset:s; margin:14px 0; padding:0; display:grid; gap:9px}
+.steps li{counter-increment:s; position:relative; padding-left:40px; font-size:13.5px; color:var(--muted)}
+.steps li::before{content:counter(s); position:absolute; left:0; top:0; width:27px; height:27px; border-radius:50%; border:1px solid rgba(47,227,161,.35); background:var(--accent-dim); color:var(--accent); display:grid; place-items:center; font:600 12px var(--mono)}
+.steps li b{color:var(--text)}
+/* footer */
+footer{border-top:1px solid var(--line); padding:26px 0 60px; color:var(--dim); font-size:12.5px}
+footer .wrap{display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center}
+footer a{color:var(--muted)}
+@media (max-width:760px){
+  .wrap{padding:0 18px}
+  main{padding:20px 18px 70px}
+  .quick{grid-template-columns:1fr}
+  .fields{grid-template-columns:76px 1fr}
+  pre code{white-space:pre-wrap; overflow-wrap:anywhere}
+  .hero{padding-top:42px}
+}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+@media print{
+  body{background:#fff; color:#111}
+  .toc,.copy,footer{display:none}
+  .hero,.card,.scenario,pre,.tbl{background:#fff; border-color:#ccc}
+  code,pre code{color:#111; background:#f4f4f4}
+  a{color:#111}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span> MiniKali v0.4.0 · 授权测试控制台</div>
+    <h1>sqlmap 参数<em>怎么填</em></h1>
+    <p class="sub">从浏览器里把请求抄下来，填进四个框，再看懂结果。这页只讲你自己的靶场（<code>127.0.0.1:8765</code>）和你有授权的目标。</p>
+    <div class="meta">
+      <span>控制台 <code>127.0.0.1:8764</code></span>
+      <span>靶场 <code>127.0.0.1:8765</code></span>
+      <span>sqlmap 1.10.12</span>
+      <span>更新 2026-12-07</span>
+      <span><a href="index.html" style="color:var(--accent)">← 模块手册</a></span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#s1"><span>01</span>认界面</a>
+    <a href="#s2"><span>02</span>目标 URL</a>
+    <a href="#s3"><span>03</span>POST 数据</a>
+    <a href="#s4"><span>04</span>Cookie</a>
+    <a href="#s5"><span>05</span>额外参数</a>
+    <a href="#s6"><span>06</span>三个场景</a>
+    <a href="#s7"><span>07</span>读结果</a>
+    <a href="#s8"><span>08</span>常见坑</a>
+    <a href="#s9"><span>09</span>边界</a>
+    <a href="#s10"><span>10</span>速查卡</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <div class="quick">
+    <div><b>第 1 步</b><p>左下角「启动」靶场，或终端 <code>python3 minikali.py lab start</code>。</p></div>
+    <div><b>第 2 步</b><p>打开控制台 → 左栏「注入」→ <code>sqlmap</code> 模块。</p></div>
+    <div><b>第 3 步</b><p>照第 6 节的「场景 2」填一遍，4 秒就能看到一张表。</p></div>
+  </div>
+
+  <section id="s1">
+    <h2><span class="num">01</span>先认界面：四个框分别是什么</h2>
+    <p class="lead">sqlmap 模块的输入区只有四个框。它们不是「选项集合」，而是四类信息的搬运工——每个框都对应 sqlmap 的一个命令行参数。</p>
+
+    <table class="tbl">
+      <thead><tr><th>输入框</th><th>等价命令行</th><th>什么时候填</th><th>留空会怎样</th></tr></thead>
+      <tbody>
+        <tr><td>目标 URL</td><td><code>-u</code></td><td>每次都要填</td><td>跑不起来</td></tr>
+        <tr><td>POST 数据</td><td><code>--data "k=v&amp;k=v"</code></td><td>注入点在表单提交里（登录、注册这类按钮的 action 是 POST）</td><td>只测 URL 里的 GET 参数</td></tr>
+        <tr><td>Cookie</td><td><code>--cookie "k=v; k2=v2"</code></td><td>注入面只有登录后才出现（个人页、后台列表）</td><td>只能测匿名可见的页面</td></tr>
+        <tr><td>额外参数</td><td>其余所有选项</td><td>几乎每次：确认注入、取数、调力度</td><td>只做默认扫描（<code>--level=1 --risk=1</code>）</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout info"><span class="ico">i</span><p>控制台会自动补 <code>--batch --flush-session</code>，但<b>不会</b>补 <code>--level / --risk</code>。这一点很关键：默认 level 1 在靶场的 <code>/search</code> 上会误判成「未确认注入」（见第 8 节），而它其实注得进去。</p></div>
+
+    <h3>按钮和开关</h3>
+    <div class="grid2">
+      <div class="card"><h3><span class="tag">RUN</span>运行 <kbd>⌘</kbd><kbd>↵</kbd></h3><p>执行当前模块。结果出现在下方状态卡（完成 / 未完成）和输出区里。</p></div>
+      <div class="card"><h3><span class="tag">AUTH</span>授权开关</h3><p>侧栏底部「我已获得目标授权 / 公网目标必须勾选」。只对公网目标强制：勾了才会二次确认后执行。<code>127.0.0.1</code> 靶场不需要它。</p></div>
+      <div class="card"><h3><span class="tag">LAB</span>靶场启动 / 停止</h3><p>一键拉起 <code>127.0.0.1:8765</code>。关掉之后，本页所有示例都跑不了。</p></div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2><span class="num">02</span>目标 URL 从哪里找</h2>
+    <p class="lead">要找的不是「网站首页」，而是那条<b>带着参数、真正发给后端</b>的请求。</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag">A</span>地址栏（最快）</h3>
+        <p>打开目标页 → 操作一次（搜索、翻页）→ 地址栏出现 <code>?q=…&amp;id=…</code> → 整段复制。适合 GET。</p>
+        <p><b>坑：</b><code>#</code> 后面的片段不会发给服务器；前端路由（<code>#/xxx</code>）要改用方法 B。</p>
+      </div>
+      <div class="card">
+        <h3><span class="tag">B</span>网络面板（最可靠）</h3>
+        <p>按 <kbd>F12</kbd> 或 <kbd>⌥⌘I</kbd> → 选「网络 / Network」→ 勾「保留日志」→ 点清空 → 操作页面。</p>
+        <p>点中那条请求：表单提交看「文档 / Doc」类型，AJAX 看「Fetch/XHR」。再点「标头 / Headers」→ 请求 URL、查询字符串参数。</p>
+      </div>
+      <div class="card">
+        <h3><span class="tag">C</span>Copy as cURL（最全）</h3>
+        <p>右键那条请求 → 复制 → 「以 cURL 格式复制」。里面有 <code>-H 'Cookie: …'</code>、<code>--data-raw '…'</code>，拆到对应输入框即可。</p>
+        <p>命令行党：把整段 cURL 存成文件，用 <code>-r 请求.txt</code> 让 sqlmap 原样重放。</p>
+      </div>
+    </div>
+
+    <h3>怎么判断一个请求「值得测」</h3>
+    <ul class="checks">
+      <li>URL 或表单里有参数（<code>?q=</code>、<code>id=</code>、<code>username=</code>）</li>
+      <li>参数值明显参与查询：改一下值，页面结果跟着变</li>
+      <li>页面会回显参数（搜索词回显、报错信息里带输入）</li>
+      <li>参数出现在 <code>WHERE</code> / <code>LIKE</code> / <code>ORDER BY</code> 这类位置（从报错或经验判断）</li>
+    </ul>
+
+    <div class="callout warn"><span class="ico">!</span><p>别把浏览器扩展的请求当目标：<code>rumt-zh.com/speed</code>、<code>snowflake.qq.com/ola</code> 这类是插件遥测，跟网站本身无关。判断标准是「刷新页面后它也重新出现，且类型是文档 / Fetch」，扩展请求通常只在打开面板后才冒出来。</p></div>
+  </section>
+
+  <section id="s3">
+    <h2><span class="num">03</span>POST 数据怎么填</h2>
+    <p class="lead">格式就是表单提交的原始串：<code>字段=值&amp;字段=值</code>。空格写 <code>%20</code>（或 <code>+</code>），中文写 <code>%E4%B8%AD</code> 这种百分号编码。</p>
+
+    <h3>从 DevTools 拿</h3>
+    <p>网络 → 选中请求 → 「载荷 / Payload」→ 表单数据（Form Data）→ 点「查看源代码 / view source」，得到一整串 <code>username=alice&amp;password=wonderland</code>，直接复制。</p>
+
+    <h3>从 cURL 拿</h3>
+    <p>看到 <code>--data-raw 'username=alice&amp;password=wonderland'</code>，去掉引号和 <code>--data-raw</code> 前缀，剩下的就是 POST 数据。</p>
+
+    <div class="callout"><span class="ico">▸</span><p>lab 登录框的账号就写在页面上：<b>alice / wonderland</b>，所以 POST 数据可以填 <code>username=alice&amp;password=wonderland</code>。目标 URL 只写 action：<code>http://127.0.0.1:8765/login</code>，别把参数再拼到 URL 上。</p></div>
+
+    <h3>三种容易踩的情况</h3>
+    <div class="grid2">
+      <div class="card"><h3>有 CSRF token</h3><p>token 每次刷新都变，重放会失效。控制台里把 token 一起带上先试；不行就改用命令行 <code>-r 请求文件</code> 原样重放。</p></div>
+      <div class="card"><h3>JSON 接口</h3><p>数据是 <code>{"k":"v"}</code> 时，POST 数据填 JSON 串，额外参数里加 <code>--headers="Content-Type: application/json"</code>。靶场用不到。</p></div>
+      <div class="card"><h3>目标写重复</h3><p>目标 URL 写成 <code>/login?x=1</code> 又填了 POST 数据，两个位置都会被测。最干净：目标只写到 action 路径。</p></div>
+    </div>
+  </section>
+
+  <section id="s4">
+    <h2><span class="num">04</span>Cookie 怎么填</h2>
+    <p class="lead">格式：<code>PHPSESSID=abc123; theme=dark</code>，分号分隔，常用一条就够。</p>
+
+    <div class="grid2">
+      <div class="card"><h3><span class="tag">A</span>应用面板</h3><p>DevTools →「应用 / Application」→ 存储 → Cookie → 选目标域名 → 复制会话 cookie 的 <code>name=value</code>。</p></div>
+      <div class="card"><h3><span class="tag">B</span>请求标头</h3><p>网络 → 请求 → 标头 → 请求标头里的 <code>Cookie:</code> 整行，去掉「Cookie: 」前缀即可。</p></div>
+      <div class="card"><h3><span class="tag">C</span>cURL 里</h3><p><code>-H 'Cookie: …'</code> 引号里的内容，就是 Cookie 框要填的。</p></div>
+    </div>
+
+    <table class="tbl">
+      <thead><tr><th>情况</th><th>要不要填 Cookie</th></tr></thead>
+      <tbody>
+        <tr><td>lab 的 <code>/search</code>、<code>/item</code>、<code>/login</code></td><td>不用，都是匿名可访问的</td></tr>
+        <tr><td>注入点只在登录后出现（个人中心、成绩列表）</td><td>要，先登录再复制</td></tr>
+        <tr><td>接口要求带 token 头（不是 cookie）</td><td>额外参数里写 <code>--headers="X-Token: …"</code>（控制台没有单独的头字段）</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn"><span class="ico">!</span><p>cookie 会过期：先手动刷新页面确认还登着，再复制。别把别人的 cookie 拿去测未授权目标——那是冒用身份，比扫描更严重。</p></div>
+  </section>
+
+  <section id="s5">
+    <h2><span class="num">05</span>额外参数怎么填（核心）</h2>
+    <p class="lead">这个框就是 sqlmap 的「命令行开关」，空格分隔或每行一个都行。下面按用途分组，够你覆盖 90% 场景。</p>
+
+    <h3>先记住 5 条规则</h3>
+    <ul class="checks">
+      <li>推荐等号写法：<code>--level=3</code>，比 <code>--level 3</code> 少一种歧义</li>
+      <li>值里带空格要加引号：<code>--tamper="space2comment"</code></li>
+      <li>不要写 <code>-u / --url</code>（目标有专门框，重复会被拒）</li>
+      <li>不要写 <code>--data / --cookie</code>（用专门框，重复会互相覆盖）</li>
+      <li>一次别堆太多：先确认注入，再加取数参数，出问题好定位</li>
+    </ul>
+
+    <h3>速查表</h3>
+    <table class="tbl">
+      <thead><tr><th>分组</th><th>参数</th><th>作用 / 填法</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="7">确认注入<br>调力度</td><td><code>--level=1..5</code></td><td>默认 1；2 起测 cookie；3 起测 UA / Referer。测不出就升到 3</td></tr>
+        <tr><td><code>--risk=1..3</code></td><td>默认 1；2 加重型时间盲注；3 加 OR 型布尔，<b>可能改数据</b>。真实库别用 3</td></tr>
+        <tr><td><code>--technique=BEUSTQ</code></td><td>只测指定技术：B 布尔 / E 报错 / U 联合 / S 堆叠 / T 时间 / Q 内联</td></tr>
+        <tr><td><code>--dbms=SQLite</code></td><td>后端已知就写，省指纹探测时间</td></tr>
+        <tr><td><code>--time-sec=5</code></td><td>时间盲注比较秒数；网络慢调大（视频里用 15）</td></tr>
+        <tr><td><code>--parse-errors</code></td><td>把 SQL 报错打出来，判断报错注入很好用</td></tr>
+        <tr><td><code>-v 3</code></td><td>打印实际发出的 payload（学习用）</td></tr>
+        <tr><td rowspan="8">取数</td><td><code>--tables</code></td><td>列当前库的所有表</td></tr>
+        <tr><td><code>-D main -T users</code></td><td>指定库和表。SQLite 只有 main 库，<code>--dbs</code> 意义不大</td></tr>
+        <tr><td><code>--columns</code></td><td>列字段名</td></tr>
+        <tr><td><code>-C username,password</code></td><td>只取指定列</td></tr>
+        <tr><td><code>-T users --dump</code></td><td>拖整张表（最常用）</td></tr>
+        <tr><td><code>--dump-all</code></td><td>全拖；大库别用，会很久</td></tr>
+        <tr><td><code>--schema / --count</code></td><td>看建表语句 / 数行数</td></tr>
+        <tr><td><code>--search -C password</code></td><td>全库搜含 password 的列</td></tr>
+        <tr><td rowspan="4">绕过 / 控制</td><td><code>--tamper=space2comment</code></td><td>空格变注释，绕简单 WAF；多个用逗号</td></tr>
+        <tr><td><code>--delay=0.5</code></td><td>每次请求间隔（秒）</td></tr>
+        <tr><td><code>--threads=4</code></td><td>并发数；真实目标别开大</td></tr>
+        <tr><td><code>--proxy=http://127.0.0.1:8080</code></td><td>走 Burp 之类的代理，方便看流量</td></tr>
+      </tbody>
+    </table>
+
+    <h3>组合示例</h3>
+    <pre><code><span class="flag">--level=3</span> <span class="flag">-T</span> users <span class="flag">--dump</span>                 <span class="cmt"># 确认注入 + 拖 users 表</span>
+<span class="flag">--tamper=space2comment</span> <span class="flag">--level=5</span>           <span class="cmt"># 有 WAF 的站点</span>
+<span class="flag">-D</span> main <span class="flag">-T</span> users <span class="flag">--columns</span>               <span class="cmt"># 先看字段再拖</span>
+<span class="flag">--parse-errors</span> <span class="flag">-v 3</span>                     <span class="cmt"># 看它到底发了什么</span></code></pre>
+
+    <div class="callout info"><span class="ico">i</span><p>命令行版 <code>python3 minikali.py sqlmap</code> 会显式补 <code>--level 1 --risk 1</code> 和 <code>--output-dir</code>；你在 <code>--args</code> 里写了更高的 level/risk，以你写的为准。Web 控制台只补 <code>--batch --flush-session</code>，所以 level 要自己写。</p></div>
+  </section>
+
+  <section id="s6">
+    <h2><span class="num">06</span>三个场景，照着填</h2>
+    <p class="lead">前提：靶场已启动，浏览器能打开 <code>http://127.0.0.1:8765</code>。下面三组都来自 2026-12-07 的本地实测。</p>
+
+    <div class="callout warn"><span class="ico">!</span><p>第一次用请从「场景 2」开始：数字型参数最不容易被页面回显干扰，4 秒左右就能看到整张表。</p></div>
+
+    <div class="scenario">
+      <div class="sc-head"><span class="badge get">GET · 字符型</span><span class="sc-title">搜索框 <code>/search?q=</code></span></div>
+      <div class="fields">
+        <div class="fl">目标 URL</div><div class="fv"><code>http://127.0.0.1:8765/search?q=apple</code></div>
+        <div class="fl">POST 数据</div><div class="fv empty">留空</div>
+        <div class="fl">Cookie</div><div class="fv empty">留空</div>
+        <div class="fl">额外参数</div><div class="fv"><code>--level=3 -T users --dump</code></div>
+      </div>
+      <div class="expect"><b>预期：</b>约 51 个请求后出现 <code>GET parameter 'q' is vulnerable</code> 和 <code>Parameter: q (GET)</code>，后端是 <code>SQLite</code>，随后拖出 users 表。只想先确认注入，就只写 <code>--level=3</code>。</div>
+    </div>
+
+    <div class="scenario">
+      <div class="sc-head"><span class="badge get">GET · 数字型</span><span class="sc-title">商品详情 <code>/item?id=</code></span></div>
+      <div class="fields">
+        <div class="fl">目标 URL</div><div class="fv"><code>http://127.0.0.1:8765/item?id=1</code></div>
+        <div class="fl">POST 数据</div><div class="fv empty">留空</div>
+        <div class="fl">Cookie</div><div class="fv empty">留空</div>
+        <div class="fl">额外参数</div><div class="fv"><code>-T users --dump</code></div>
+      </div>
+      <div class="expect"><b>预期：</b>4 秒上下出结果，<code>Parameter: id (GET)</code>，Type 里能看到 boolean-based blind / error-based / time-based / UNION；users 表三行（admin / alice / bob）。</div>
+    </div>
+
+    <div class="scenario">
+      <div class="sc-head"><span class="badge post">POST · 表单</span><span class="sc-title">登录框 <code>/login</code></span></div>
+      <div class="fields">
+        <div class="fl">目标 URL</div><div class="fv"><code>http://127.0.0.1:8765/login</code></div>
+        <div class="fl">POST 数据</div><div class="fv"><code>username=alice&amp;password=wonderland</code></div>
+        <div class="fl">Cookie</div><div class="fv empty">留空</div>
+        <div class="fl">额外参数</div><div class="fv"><code>--level=2 -T users --dump</code></div>
+      </div>
+      <div class="expect"><b>预期（实测）：</b>157 个请求；<code>POST parameter 'username'</code> 被判可注入，Type 有 boolean-based blind / error-based / UNION（3 列）；后端 <code>SQLite</code>，表 <code>products</code>、<code>users</code>。sqlmap 只报了 username 一个点，想指定参数用命令行 <code>-p username</code>。</div>
+    </div>
+
+    <h3>命令行等价写法</h3>
+    <pre><code><span class="cmt"># 另一个终端：先把靶场拉起来</span>
+python3 minikali.py lab start
+
+<span class="cmt"># 场景 2：数字型，一条出表</span>
+python3 minikali.py sqlmap <span class="val">"http://127.0.0.1:8765/item?id=1"</span> \
+  <span class="flag">--args</span> <span class="val">"-T users --dump"</span>
+
+<span class="cmt"># 场景 1：字符型，必须带 level</span>
+python3 minikali.py sqlmap <span class="val">"http://127.0.0.1:8765/search?q=apple"</span> \
+  <span class="flag">--args</span> <span class="val">"--level=3 -T users --dump"</span>
+
+<span class="cmt"># 场景 3：POST 登录框</span>
+python3 minikali.py sqlmap <span class="val">"http://127.0.0.1:8765/login"</span> \
+  <span class="flag">--data</span> <span class="val">"username=alice&amp;password=wonderland"</span> \
+  <span class="flag">--args</span> <span class="val">"--level=2 -T users --dump"</span></code></pre>
+
+    <div class="callout danger"><span class="ico">!</span><p>命令行里 URL 带 <code>&amp;</code>（多个参数时必须），<b>整段 URL 要用双引号包住</b>，否则 shell 会把 <code>&amp;</code> 当「后台执行」，命令直接跑飞。</p></div>
+  </section>
+
+  <section id="s7">
+    <h2><span class="num">07</span>结果怎么读</h2>
+    <p class="lead">状态卡告诉你「跑没跑完」，summary 告诉你「测没测出」，输出区告诉你「测出了什么、数据落在哪」。</p>
+
+    <table class="tbl">
+      <thead><tr><th>你看到的</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td>状态「完成」</td><td>进程正常退出（不代表一定有注入）</td></tr>
+        <tr><td>状态「未完成」</td><td>超时 / 被中断 / 异常退出，看输出尾部</td></tr>
+        <tr><td>summary「sqlmap 判定存在注入」</td><td>输出里出现了 <code>is vulnerable</code> 或 <code>Parameter:</code>（<code>web.py</code> 的判定）</td></tr>
+        <tr><td>summary「sqlmap 跑完了，未确认注入」</td><td>没出现上面两句，常见是 false positive 或目标真不可注入</td></tr>
+      </tbody>
+    </table>
+
+    <h3>输出区先找这三行</h3>
+    <pre><code><span class="ok">Parameter: q (GET)</span>                  <span class="cmt"># 注入点：参数名 + 位置（GET/POST/Cookie）</span>
+<span class="ok">back-end DBMS: SQLite</span>              <span class="cmt"># 后端数据库类型</span>
+<span class="ok">fetched data logged to text files under '...'</span>   <span class="cmt"># 数据落盘目录</span></code></pre>
+
+    <p>完整输出很长，控制台只显示尾部（约 6000 字符）。数据到底在哪，以上面那行 <code>fetched data logged to text files under '…'</code> 为准：命令行封装带了 <code>--output-dir</code>，会统一放进 <code>minikali/reports/sqlmap/</code>；网页控制台没加这个参数，走 sqlmap 的默认目录 <code>~/.local/share/sqlmap/output/&lt;主机&gt;/</code>。dump 出来的 CSV 在 <code>…/dump/&lt;库名&gt;/&lt;表名&gt;.csv</code>。</p>
+
+    <h3>结果对照表</h3>
+    <table class="tbl">
+      <thead><tr><th>输出里看到</th><th>含义</th><th>下一步</th></tr></thead>
+      <tbody>
+        <tr><td><code>Parameter: …</code> + <code>back-end DBMS</code></td><td>有注入，已定位</td><td>加 <code>-T 表名 --dump</code> 取数</td></tr>
+        <tr><td><code>all tested parameters do not appear to be injectable</code></td><td>没测出 / 被页面回显干扰</td><td><code>--level=3</code>；换数字型参数；用 <code>-p</code> 指定参数</td></tr>
+        <tr><td><code>target URL is not reachable</code></td><td>目标没起或端口写错</td><td>先启动靶场，再 <code>curl</code> 一下</td></tr>
+        <tr><td><code>protected by some kind of WAF</code></td><td>有 WAF 拦截</td><td>加 <code>--tamper</code>、<code>--delay</code>，别硬刚</td></tr>
+        <tr><td>1–2 秒就结束</td><td>level=1 早停</td><td>升 level 或换个注入点</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="s8">
+    <h2><span class="num">08</span>常见坑</h2>
+    <table class="tbl">
+      <thead><tr><th>现象</th><th>原因</th><th>怎么改</th></tr></thead>
+      <tbody>
+        <tr><td>1.8 秒就「未确认注入」</td><td>level=1 早停；页面回显参数干扰布尔比对</td><td>加 <code>--level=3</code>；或改用 <code>/item?id=1</code></td></tr>
+        <tr><td>命令行报 <code>parse error</code> / 命令直接结束</td><td>URL 里的 <code>&amp;</code> 被 shell 当后台执行</td><td>整段 URL 加双引号</td></tr>
+        <tr><td>填了 POST 数据，却只测 GET</td><td>目标 URL 写成了完整带参地址，或数据格式不对</td><td>目标只写 action；数据用 <code>k=v&amp;k=v</code></td></tr>
+        <tr><td>公网目标点运行没反应</td><td>授权闸门</td><td>勾「我已获得目标授权」；但别对未授权目标跑</td></tr>
+        <tr><td>额外参数写 <code>--os-shell</code> 被拒</td><td>MiniKali 安全边界：只检测、不接管</td><td>换检测类参数；接管类工具不在本工具范围</td></tr>
+        <tr><td>之前能跑，突然全 500 / 302</td><td>cookie 过期或靶场重启</td><td>重新登录复制 cookie；确认 8765 还在</td></tr>
+        <tr><td>SQLite 上 <code>--dbs</code> 没内容</td><td>SQLite 只有一个 main 库</td><td>直接用 <code>--tables</code></td></tr>
+        <tr><td>tamper 名字报错</td><td>拼错或不存在</td><td><code>sqlmap --list-tampers</code> 查正确名字</td></tr>
+        <tr><td>中文 / 带空格的表单没结果</td><td>没做 URL 编码</td><td>用 DevTools 复制出来的 urlencoded 串</td></tr>
+        <tr><td><code>--risk=3</code> 之后数据变了</td><td>OR 型布尔 payload 可能改数据</td><td>真实库永远用 <code>--risk=1</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="s9">
+    <h2><span class="num">09</span>边界与红线</h2>
+    <div class="callout danger"><span class="ico">!</span><p><b>只打两类目标：</b>本地靶场 <code>127.0.0.1:8765</code>，或你拿到书面授权的系统。视频里那种公网 IP、学校系统、公司内网，未授权扫描或拖库都违法（《网络安全法》，以及《刑法》第 285、286 条），「只是看看」也不行。</p></div>
+
+    <p>MiniKali 的封装（<code>minikali/minikali.py:710</code>）会直接拒掉接管类参数——它只做检测：</p>
+    <pre><code><span class="cmt"># 被拦截的选项（节选）</span>
+--os-shell  --os-pwn  --os-cmd  --os-smbrelay  --os-bof
+--file-read  --file-write  --file-dest
+--sql-shell  --udf-inject  --shared-lib
+--reg-read  --reg-add  --reg-del</code></pre>
+
+    <ul class="checks">
+      <li>公网目标：命令行要 <code>--authorized</code> 并手输主机名二次确认；Web 控制台勾选授权开关后运行</li>
+      <li>拿到的数据：不传播、不拿去登录别人的系统；报告里打码或删除</li>
+      <li>测试完：停掉靶场，清掉 <code>reports/</code> 里不该留的 dump</li>
+    </ul>
+  </section>
+
+  <section id="s10">
+    <h2><span class="num">10</span>速查卡</h2>
+    <table class="tbl">
+      <thead><tr><th>你要做的事</th><th>填什么</th></tr></thead>
+      <tbody>
+        <tr><td>只确认有没有注入</td><td>目标 URL；字符型再加额外参数 <code>--level=3</code>，数字型额外参数可留空</td></tr>
+        <tr><td>拖一张表</td><td>目标 URL + 额外参数 <code>-T users --dump</code></td></tr>
+        <tr><td>先看有哪些表</td><td>额外参数 <code>--tables</code></td></tr>
+        <tr><td>登录后才有的点</td><td>目标 URL + Cookie</td></tr>
+        <tr><td>表单提交的点</td><td>目标 URL + POST 数据</td></tr>
+        <tr><td>绕简单 WAF</td><td><code>--tamper=space2comment --delay=0.5</code></td></tr>
+        <tr><td>看实际 payload</td><td><code>-v 3 --parse-errors</code></td></tr>
+        <tr><td>SQLite 看表</td><td>直接 <code>--tables</code>，别用 <code>--dbs</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>五步上手</h3>
+    <ol class="steps">
+      <li><b>启动靶场</b>：左下角「启动」，或 <code>python3 minikali.py lab start</code></li>
+      <li><b>打开控制台</b>：<code>http://127.0.0.1:8764</code> → 左栏「注入」→ <code>sqlmap</code></li>
+      <li><b>找请求</b>：先在 8765 里点一次「搜索」，再到 DevTools 网络面板抄 URL</li>
+      <li><b>填四框</b>：先照「场景 2」填，确认能出表；再加变化练手</li>
+      <li><b>看结果</b>：先找 <code>Parameter:</code>，再找 <code>fetched data logged to</code> 的路径</li>
+    </ol>
+
+    <div class="callout"><span class="ico">▸</span><p>把三个场景跑通了？下一步试试：把 <code>--level=3</code> 换成 <code>--level=5</code> 看请求数变化；给 <code>/item</code> 加 <code>--tamper=space2comment</code> 看是否还通；用 <code>--schema</code> 看 users 的建表语句。</p></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>MiniKali v0.4.0 · sqlmap 使用教程</span>
+    <span>单文件、样式内联，可离线保存</span>
+    <span><a href="../README.md">README</a></span>
+    <span><a href="../web.py">web.py</a></span>
+    <span><a href="../minikali.py">minikali.py</a></span>
+    <span><a href="../lab/app.py">lab/app.py</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var pres = document.querySelectorAll('pre');
+  for (var i = 0; i < pres.length; i++) {
+    (function(pre){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy';
+      btn.textContent = '复制';
+      btn.addEventListener('click', function(){
+        var codeEl = pre.querySelector('code');
+        var text = codeEl ? codeEl.innerText : pre.innerText;
+        var done = function(){ btn.textContent = '已复制'; window.setTimeout(function(){ btn.textContent = '复制'; }, 1400); };
+        var fallback = function(){
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); } catch(e) { btn.textContent = '复制失败'; }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else { fallback(); }
+      });
+      pre.appendChild(btn);
+    })(pres[i]);
+  }
+})();
+</script>
+
+</body>
+</html>

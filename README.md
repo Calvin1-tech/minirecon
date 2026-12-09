@@ -1,0 +1,193 @@
+# MiniRecon
+
+**简易版 Kali 入口：一个本地控制台，把侦察、Web 探测、SQL 注入、sqlmap 和常用小工具收进同一个页面。**
+
+> ⚠️ 仅用于你拥有、或已获得书面授权的目标。默认只允许本机 / 内网地址；公网目标必须显式勾选授权。未经授权扫描或攻击他人系统是违法的。
+
+![控制台](web/preview.png)
+
+## 它是什么
+
+不是发行版，不换内核，也不打包一整套 Kali 工具。它是一个**零依赖的 Python 工具层**：命令行和本地 Web 控制台共用同一批检测函数，底层继续用系统 TCP/HTTP 能力和上游 sqlmap。
+
+- **Web 控制台**：选模块 → 填目标 → 运行 → 看分级结果，最近 8 次结果留在会话里
+- **命令行**：同样的能力，适合脚本化；`--json` 输出机器可读结果
+- **本地靶场**：故意带洞的 SQLite 小站，没有授权目标也能完整练手
+- **模块手册**：`docs/index.html` 每个模块一页——字段怎么填、可照抄的命令、结果怎么读、常见坑；纯静态 HTML，离线可开
+- **一键体检**：`python3 minirecon.py audit <URL>` 一次跑完画像 + 常见漏洞 + 攻击面翻译，输出「能复现/部分/不能」与下一步命令
+- **一键工作流**：`python3 minirecon.py flow <URL>` 在体检之上再自动做登录态、双账号越权（模板 ID）、Swagger/GraphQL/Actuator/JS 接口发现，最后落一份报告草稿 + 「你只需要做这些」的清单；控制台工具箱第一个模块
+- **自检流程**：`docs/workflow.html` 把「授权范围 → 检测 → 人工验证 → 修复 → 回归」写成五步，附 OWASP ZAP / testssl.sh / Nikto 的分工与命令（本机已装），nuclei 因仓库闸门 BLOCK 暂未纳入
+
+## 快速开始
+
+要求 Python 3.9+，不需要 `pip install` 任何东西。
+
+**方式一：双击桌面图标（推荐）**
+
+桌面的 `MiniRecon.app` 双击就行：会先开一个终端窗口跑服务，浏览器随后打开控制台。停止用 `Ctrl+C` 或页面右上角「停止服务」；下次再双击会直接开页面（不会起第二份）。
+
+终端没弹出来时，直接双击 `~/MiniRecon/MiniRecon.command`（Finder 里 `Cmd+Shift+G` 输入 `~/MiniRecon` 就能看到）。
+
+运行副本在 `~/MiniRecon`（不在「文档」里，绕开 macOS 的文件访问授权弹窗）。改了本目录代码后跑一次 `./deploy.sh` 同步过去。
+
+想要终端日志的版本，双击桌面的 `MiniRecon.command`——会开一个终端窗口，`Ctrl+C` 或关窗口即停。
+
+**方式二：命令行**
+
+```bash
+cd minirecon
+python3 minirecon.py web        # 打开 http://127.0.0.1:8764
+```
+
+页面左下角点「启动」拉起靶场（http://127.0.0.1:8765），然后：
+
+1. 左侧选 **SQL 注入**，目标填 `http://127.0.0.1:8765/search?q=apple`，点运行
+2. 想深挖，把同一个 URL 交给 **sqlmap** 模块（需先装 sqlmap）
+3. 想练 XSS / CORS / 目录爆破，靶场里都有对应练习点
+
+命令行等价用法：
+
+```bash
+python3 minirecon.py scan 127.0.0.1:8765
+python3 minirecon.py sqli "http://127.0.0.1:8765/search?q=apple"
+python3 minirecon.py dirb "http://127.0.0.1:8765/"
+python3 minirecon.py xss "http://127.0.0.1:8765/reflect?q=hi"
+python3 minirecon.py cors "http://127.0.0.1:8765/api/whoami"
+python3 minirecon.py codec "hello" --op base64
+python3 minirecon.py jwt "<token>"
+python3 minirecon.py payload --lhost 10.0.0.5 --lport 4444
+```
+
+每个模块的字段填法和示例，见模块手册：浏览器打开 `docs/index.html`；控制台右上角「模块手册 ↗」和模块标题下的「本模块教程 →」也能直接跳过去。完整的授权自检五步与外部工具（ZAP / testssl.sh / Nikto）见 `docs/workflow.html`。
+
+### 装 sqlmap（可选，但推荐）
+
+```bash
+brew install sqlmap
+# 或者把仓库克隆到 minirecon/sqlmap/，程序会自动找 minirecon/sqlmap/sqlmap.py
+```
+
+没有 sqlmap 时，sqlmap 模块会明确提示安装方式；其余模块不受影响。
+
+## 模块一览
+
+| 分组 | 模块 | 做什么 |
+| --- | --- | --- |
+| 侦察 | 端口扫描 | TCP connect 扫端口；HTTP 目标顺带抓指纹和缺失安全头 |
+| 侦察 | HTTP 指纹 | 状态码、标题、响应头、技术栈线索、安全头缺口 |
+| 侦察 | DNS 查询 | A / AAAA / 反向解析 |
+| 侦察 | 网络诊断 | ping / traceroute / whois（调用系统命令） |
+| 侦察 | 子域名枚举 | 47 个常见前缀查 DNS，自动排除泛解析，敏感子域标低危 |
+| 侦察 | Banner 抓取 | 主动读 SSH/FTP/Redis/HTTP 等服务的欢迎语 |
+| 侦察 | 暴露面自检 | 站在对方视角：PTR、WHOIS、开放端口、banner、Server 头、证书 |
+| 侦察 | Shodan 档案 | 免注册查公开索引：历史端口 / PTR / CPE / CVE；只读别人扫好的结果，不向目标发包 |
+| 侦察 | 资产库 | scan / banner / expose 自动存快照，比出新增 / 消失 / 变化的端口与服务（本地 SQLite） |
+| Web 探测 | 目录爆破 | 60 条常见路径，带软 404 过滤，标记敏感路径 |
+| Web 探测 | SSL 证书 | 主体、签发者、有效期、SHA256 指纹、过期判断 |
+| Web 探测 | XSS 反射 | 查询参数 + 表单字段注入唯一标记，看是否原样反射 |
+| Web 探测 | CORS 检测 | 反射 Origin / 允许凭证 / 通配符组合 |
+| Web 探测 | 信息泄露 | 页面里的 API key、私钥、邮箱、内网地址、注释口令 |
+| Web 探测 | 开放重定向 | 常见跳转参数塞外部域名，看服务端是否照跳 |
+| Web 探测 | TLS 配置 | TLS 1.0/1.1、1.2/1.3 支持情况、弱加密套件 |
+| 注入 | SQL 注入 | 报错型 + 布尔型；GET 参数和页面表单都测 |
+| 注入 | sqlmap | 确认有洞后交给 sqlmap 深挖，拦截接管类参数 |
+| 工具箱 | 一键工作流 | 自动跑画像 + 检测 + 登录态 + 双账号越权 + 接口发现，产出报告草稿与人工清单 |
+| 工具箱 | 一键体检 | 输入 URL 跑画像 + 常见漏洞，输出攻击面与能否复现、下一步命令 |
+| 工具箱 | 编解码 | MD5/SHA/Base64/URL/Hex/ROT13 |
+| 工具箱 | JWT 解析 | 解 Header / Payload（不校验签名） |
+| 工具箱 | 反向 Shell | 生成 Bash/Netcat/Python/PHP/Perl/PowerShell 文本，不执行 |
+
+## 命令行参考
+
+```bash
+python3 minirecon.py doctor                    # 环境自检
+python3 minirecon.py web [--port 8764] [--no-open]
+python3 minirecon.py scan <目标> [--ports 80,443,8000-8100] [--json]
+python3 minirecon.py fingerprint <URL> [--json]
+python3 minirecon.py sqli <URL> [--no-forms] [--json]
+python3 minirecon.py sqlmap <URL> [--data "..."] [--cookie "..."] [--args "--dbs --tables"] [--level 1-5] [--risk 1-3]
+python3 minirecon.py audit <URL> [--ports 80,443] [--timeout 8] [--no-deep] [--json] [--authorized]
+python3 minirecon.py flow <URL> [--login URL --account-a user:pass --account-b user:pass]
+                        [--template "…/api/orders?id={id}" --ids 1-3] [--admin-paths /admin,/manage]
+                        [--cookie "k=v" --cookie-b "k=v"] [--ports 80,443] [--timeout 8]
+                        [--no-deep] [--json] [--authorized]
+python3 minirecon.py dirb <URL> [--timeout 6] [--threads 16] [--json]
+python3 minirecon.py xss <URL> [--json]
+python3 minirecon.py cors <URL> [--json]
+python3 minirecon.py ssl <域名> [--port 443] [--json]
+python3 minirecon.py subdomain <域名> [--timeout 2] [--threads 16] [--json]
+python3 minirecon.py leak <URL> [--json]
+python3 minirecon.py redirect <URL> [--json]
+python3 minirecon.py tlsconf <域名或 IP> [--port 443] [--json]
+python3 minirecon.py banner <目标> [--ports 22,80,6379] [--json]
+python3 minirecon.py expose <自己的域名或公网 IP|self> [--ports ...] [--json]
+python3 minirecon.py shodan <IP 或域名|self> [--no-cache] [--json]
+python3 minirecon.py assets list | show <目标> | diff <目标> [--source scan] | prune [--keep 20]
+python3 minirecon.py dns <域名或 IP> [--json]
+python3 minirecon.py net <ping|traceroute|whois> <目标> [--json]
+python3 minirecon.py codec <文本> --op <md5|sha256|base64|base64-decode|url|url-decode|hex|hex-decode|rot13>
+python3 minirecon.py jwt <token> [--json]
+python3 minirecon.py payload --lhost <IP> --lport 4444 [--json]
+python3 minirecon.py lab start|reset [--port 8765]
+```
+
+- `--json`：stdout 只输出 JSON（进度日志走 stderr），方便接脚本。
+- `shodan` 是唯一不走授权闸门的查询类命令：它只读 Shodan 的公开索引（免费 InternetDB 接口），不向目标发包；结果缓存在 `cache/internetdb/`，7 天内不重复请求。
+- `assets` 是本地旁路：scan / banner / expose 跑完自动存快照到 `cache/assets.db`，`diff` 只比同一来源的最近两张（scan 跟 scan 比），每个目标自动保留最近 200 张。
+- 远端类命令（scan/sqli/dirb/xss/cors/sqlmap/subdomain/leak/redirect/banner/expose）都需要过授权闸门：内网自动放行，公网需 `--authorized`，交互终端还要手输主机名，非交互再加 `--yes`。
+- 报告：每次远端检查都写 `reports/<时间>-<类型>.json` 和 `.md`。
+
+## 安全设计（有意为之）
+
+1. **默认只打本地**：`localhost`、`127.0.0.0/8`、`10/8`、`172.16/12`、`192.168/16`、`fc00::/7`、`.local` 直接放行；其它地址一律先拦。
+2. **公网双确认**：命令行 `--authorized` + 手输主机名；Web 控制台必须勾选「我已获得目标授权」。
+3. **只做检测**：sqlmap 封装拦截 `--os-shell`、`--os-pwn`、`--file-read/write`、`--sql-shell`、`--reg-*`，强制 `--batch`；反向 Shell 只生成文本，永不执行。
+4. **控制台不暴露到局域网**：只绑 `127.0.0.1`；所有写操作要求 `X-MiniRecon: 1` 请求头 + 同源 Origin，防 CSRF；页面上没有“执行任意命令”的入口。
+5. **靶场只绑 127.0.0.1**：`lab/app.py` 不接受外部连接，不要改成 `0.0.0.0` 后部署到公网。
+
+## 自测
+
+```bash
+python3 selftest.py
+```
+
+起临时靶场（8799）+ 临时控制台（8798），跑 30 项检查：15 个模块的 JSON 断言、目录爆破找到 `/admin`、资产库自动入库与 diff、连不上时明确报错、控制台页面/API/CSRF/公网拦截、sqlmap 危险参数拦截。全部 PASS 才算过。
+
+## 已知边界
+
+- 布尔型检测靠响应差异，页面带随机 token 时可能误报（标 medium）；报错型更可靠。
+- 表单测试不维护登录态、不处理 CSRF token，复杂表单可能测不到。
+- 内置引擎不做时间盲注、联合查询、堆叠注入；这些交给 sqlmap。
+- 不做系统接管、文件读写、批量拖库。
+- 端口扫描是 TCP connect，不做 SYN 扫描或服务版本识别。
+- TLS 检测依赖本机 openssl：新版 openssl 默认禁用 TLS 1.0/1.1 和 RC4，这类项目会标「本机无法检测」，不代表目标不支持。
+- 子域名枚举用内置 47 个前缀，不做证书透明度 / 被动 DNS 收集。
+- 暴露面自检的 WHOIS 依赖系统 `whois` 命令，查不到时只给「未取到」而不会编造归属；PTR 只有 IP 归属方能改，家宽通常没有 PTR。
+- 不是 Kali 发行版：没有 Metasploit、Burp、无线审计等重工具，也不改系统内核。
+
+## 许可证与使用边界
+
+- **代码许可：GPL-3.0**（见 `LICENSE`）。你可以自由使用、修改、再分发，包括商用；但**再分发修改版时必须同样以 GPL 开源**，并保留版权声明。软件按「原样」提供，不附带任何担保。
+- **为什么是 GPL 而不是 MIT**：这个项目最不想看到的，是有人把它包一层界面、闭源转卖；GPL 恰好把这扇门关死，同时不影响你自己使用、教学和二次开发。想换成 MIT 只需替换 `LICENSE` 与 README 这一节（作者仍是你，随时可换）。
+- **使用边界：只对你有权测试的目标使用**。工具内已有护栏（默认只放行本机 / 内网、公网要双确认、不内置利用代码），但护栏不是许可证。细则见 `AUTHORIZED_USE.md`。
+- **报告安全问题**：见 `SECURITY.md`（工具自身的漏洞请私下报告，不要开公开 issue）。
+
+## 目录
+
+```
+minirecon/
+├── minirecon.py      # 主 CLI + 所有检测函数（单文件，标准库）
+├── web.py           # 本地控制台 HTTP 服务（绑定 127.0.0.1）
+├── web/
+│   ├── index.html   # 单页控制台
+│   └── preview.png  # 截图
+├── lab/app.py       # 本地 SQLite 靶场（故意不安全，仅 127.0.0.1）
+├── selftest.py      # 端到端自测
+├── LICENSE          # GPL-3.0
+├── AUTHORIZED_USE.md# 授权使用与免责
+└── SECURITY.md      # 漏洞报告方式
+```
+
+## 为什么自己写
+
+GitHub 上最接近的是 `M4cs/BabySploit`（1041★），但最后更新停在 2019 年；`iSafeBlue/TrackRay` 停更 3 年且是重型 Java 框架；`katoolin` 只是批量安装 Kali 工具、停更 951 天；`gori` 活跃但是拦截代理。没有「轻量、在维护、中文、带授权护栏」的现成方案，所以编排层自己写，底层继续用上游 sqlmap（repo-vet PASS 100/100）。

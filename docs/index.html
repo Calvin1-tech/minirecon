@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniRecon 模块手册 · 21 个模块怎么用</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<section class="hero">
+  <p class="kicker">MiniRecon · 模块手册</p>
+  <h1>21 个模块：每个都告诉你怎么填、看什么</h1>
+  <p class="lead">这套手册按本地控制台的真实字段写：每个模块一页，先讲这个模块在什么时候用，再把「字段怎么填」和三个可照抄的实例摆出来，最后说结果怎么读、哪里会踩坑。</p>
+  <div class="note ok"><b>先跑起来：</b>所有例子默认打本地靶场。起靶场 <code>python3 minirecon.py lab start</code>（控制台左下角也有「启动」），再开控制台 <code>python3 minirecon.py web</code> → <a href="http://127.0.0.1:8764">127.0.0.1:8764</a>。</div>
+  <div class="quick">
+    <div class="q"><span class="n">STEP 1</span><b>起靶场</b><code>python3 minirecon.py lab start</code></div>
+    <div class="q"><span class="n">STEP 2</span><b>开控制台</b><code>python3 minirecon.py web</code> → 浏览器打开 127.0.0.1:8764</div>
+    <div class="q"><span class="n">STEP 3</span><b>按「侦察 → Web → 注入」走一遍</b>看到卡片后回到本手册对照「结果怎么看」。</div>
+  </div>
+</section>
+
+<section class="gsec"><h2>侦察<span class="gcount">9 个模块</span></h2><div class="grid"><a class="card" href="port.html"><span class="ctag">port</span><h3>端口扫描</h3><p>TCP connect 扫端口；http(s) 目标顺带抓指纹和缺失安全头。</p><code class="cli">python3 minirecon.py scan 127.0.0.1:8765</code></a><a class="card" href="head.html"><span class="ctag">head</span><h3>HTTP 指纹</h3><p>状态码、标题、响应头、技术栈线索和安全头缺口。</p><code class="cli">python3 minirecon.py fingerprint http://127.0.0.1:8765/</code></a><a class="card" href="res.html"><span class="ctag">res</span><h3>DNS 查询</h3><p>A / AAAA / 反向解析，不需要授权勾选。</p><code class="cli">python3 minirecon.py dns example.com</code></a><a class="card" href="net.html"><span class="ctag">net</span><h3>网络诊断</h3><p>ping / traceroute / whois，直接调用系统命令。</p><code class="cli">python3 minirecon.py net ping 127.0.0.1</code></a><a class="card" href="sub.html"><span class="ctag">sub</span><h3>子域名枚举</h3><p>47 个常见前缀查 DNS，自动排除泛解析。</p><code class="cli">python3 minirecon.py subdomain example.com --authorized --yes</code></a><a class="card" href="ban.html"><span class="ctag">ban</span><h3>Banner 抓取</h3><p>读 SSH/FTP/Redis/HTTP 的欢迎语，确认端口背后是什么。</p><code class="cli">python3 minirecon.py banner 127.0.0.1 --ports 22,80,6379,8765</code></a><a class="card" href="exp.html"><span class="ctag">exp</span><h3>暴露面自检</h3><p>从攻击者视角看自己的入口：PTR、WHOIS、端口、banner、证书。</p><code class="cli">python3 minirecon.py expose self --authorized --yes</code></a><a class="card" href="shod.html"><span class="ctag">shod</span><h3>Shodan 档案</h3><p>免注册查 Shodan 公开索引：这个 IP 历史上开过哪些端口、挂过什么主机名和指纹。</p><code class="cli">python3 minirecon.py shodan 1.1.1.1</code></a><a class="card" href="ast.html"><span class="ctag">ast</span><h3>资产库</h3><p>每次扫描自动存快照，同一目标再扫一次就比出「新开 / 关闭 / 变化」。</p><code class="cli">python3 minirecon.py assets diff 127.0.0.1</code></a></div></section><section class="gsec"><h2>Web 探测<span class="gcount">7 个模块</span></h2><div class="grid"><a class="card" href="dir.html"><span class="ctag">dir</span><h3>目录爆破</h3><p>60 个常见路径找后台、备份、配置和 .git，带软 404 过滤。</p><code class="cli">python3 minirecon.py dirb http://127.0.0.1:8765/</code></a><a class="card" href="tls.html"><span class="ctag">tls</span><h3>SSL 证书</h3><p>证书主体、签发者、有效期和 SHA256 指纹，顺带算剩余天数。</p><code class="cli">python3 minirecon.py ssl example.com</code></a><a class="card" href="refl.html"><span class="ctag">refl</span><h3>XSS 反射</h3><p>塞唯一标记看是否原样反射；只检测，不执行。</p><code class="cli">python3 minirecon.py xss &quot;http://127.0.0.1:8765/reflect?q=hello&quot;</code></a><a class="card" href="cors.html"><span class="ctag">cors</span><h3>CORS 检测</h3><p>伪造 Origin 看响应是否反射、是否允许带凭证。</p><code class="cli">python3 minirecon.py cors &quot;http://127.0.0.1:8765/api/whoami&quot;</code></a><a class="card" href="leak.html"><span class="ctag">leak</span><h3>信息泄露</h3><p>在页面和注释里找 key、令牌、私钥、内网地址和口令线索。</p><code class="cli">python3 minirecon.py leak &quot;http://127.0.0.1:8765/leak&quot;</code></a><a class="card" href="redir.html"><span class="ctag">redir</span><h3>开放重定向</h3><p>往 17 个常见跳转参数塞外部域名，看服务端会不会带你走。</p><code class="cli">python3 minirecon.py redirect &quot;http://127.0.0.1:8765/redirect?to=/&quot;</code></a><a class="card" href="tls2.html"><span class="ctag">tls2</span><h3>TLS 配置</h3><p>逐版本握手：旧协议、缺失版本、弱套件。</p><code class="cli">python3 minirecon.py tlsconf example.com</code></a></div></section><section class="gsec"><h2>注入<span class="gcount">2 个模块</span></h2><div class="grid"><a class="card" href="inj.html"><span class="ctag">inj</span><h3>SQL 注入</h3><p>报错型 + 布尔型确认；只检测存在，不拖库。</p><code class="cli">python3 minirecon.py sqli &quot;http://127.0.0.1:8765/search?q=apple&quot;</code></a><a class="card" href="sqlmap-tutorial.html"><span class="ctag">map</span><h3>sqlmap</h3><p>四字段填法、DevTools 抄请求、三个场景、坑表和参数速查。</p><code class="cli">python3 minirecon.py sqlmap http://127.0.0.1:8765/item?id=1 --args &quot;-T users --dump&quot;</code></a></div></section><section class="gsec"><h2>工具箱<span class="gcount">5 个模块</span></h2><div class="grid"><a class="card" href="flow.html"><span class="ctag">flow</span><h3>一键工作流</h3><p>画像 + 检测 + 登录态 + 双账号越权 + 接口发现，输出报告草稿和「你只需要做这些」的清单。</p><code class="cli">python3 minirecon.py flow &quot;http://127.0.0.1:8765/&quot; --login &quot;http://127.0.0.1:8765/login&quot; --account-a alice:wonderland --account-b bob:builder --template &quot;http://127.0.0.1:8765/api/orders?id={id}&quot; --ids 1-3 --admin-paths /admin</code></a><a class="card" href="audit.html"><span class="ctag">aud</span><h3>一键体检</h3><p>输入网址：信息画像 + 常见漏洞 + 攻击面与能否复现 + 下一步命令。</p><code class="cli">python3 minirecon.py audit &quot;http://127.0.0.1:8765/&quot;</code></a><a class="card" href="enc.html"><span class="ctag">enc</span><h3>编解码</h3><p>哈希、Base64、URL、Hex、ROT13 互转，全在本地算。</p><code class="cli">python3 minirecon.py codec MiniRecon --op sha256</code></a><a class="card" href="tok.html"><span class="ctag">tok</span><h3>JWT 解析</h3><p>拆三段看 Header/Payload；不验签、不爆破。</p><code class="cli">python3 minirecon.py jwt &quot;&lt;三段式 token&gt;&quot;</code></a><a class="card" href="rev.html"><span class="ctag">rev</span><h3>反向 Shell</h3><p>按 LHOST/LPORT 生成 6 种反弹命令；只生成，不执行。</p><code class="cli">python3 minirecon.py payload --lhost 10.0.0.5 --lport 4444</code></a></div></section>
+
+<section class="gsec">
+  <h2>推荐路线<span class="gcount">从外到里</span></h2>
+  <ol class="route">
+    <li><b>先侦察：</b>端口扫描（port）→ HTTP 指纹（head）→ 目录爆破（dir）→ 信息泄露（leak）。目标是先画出一张「它有什么」的地图。</li>
+    <li><b>再找弱点：</b>XSS 反射（refl）、CORS（cors）、开放重定向（redir）、SSL/TLS（tls/tls2）按需补；能拿到登录态或表单时，SQL 注入（inj）先确认。</li>
+    <li><b>确认有洞再深挖：</b>inj 只做检测，确认后把同一个 URL 交给 sqlmap（map），别一上来就 dump 全库。</li>
+    <li><b>工具箱收尾：</b>编解码（enc）、JWT（tok）、反向 Shell（rev）只在需要时打开；前两个本地算，最后一个只生成文本。</li>
+  </ol>
+</section>
+
+<section class="gsec">
+  <h2>边界<span class="gcount">先读这段</span></h2>
+  <p>MiniRecon 默认只放行本机 / 内网目标；公网目标必须在控制台勾「我已获得目标授权」，命令行要 <code>--authorized</code>（交互终端还要手输主机名，非交互加 <code>--yes</code>）。所有模块只做检测，<b>不做系统接管、文件读写、批量拖库</b>；sqlmap 封装会拦截 <code>--os-shell/--os-pwn/--file-read/--sql-shell/--reg-*</code> 这类参数；反向 Shell 只生成文本，永远不执行。</p>
+  <p>控制台和靶场都只绑 <code>127.0.0.1</code>。拿这套东西去打别人的系统不叫学习，叫未授权访问。</p>
+</section>
+
+<section class="gsec">
+  <h2>工作流<span class="gcount">授权自检 · 5 步</span></h2>
+  <p>21 个模块适合「逐点确认」；一次完整自检还要授权范围、外部扫描器和回归对比。完整流程、工具分工和三条外部命令写在：<a href="workflow.html"><b>安全自检流程（授权范围内）</b></a>。</p>
+  <p>已装扩展工具：<b>OWASP ZAP 2.17.1</b>、<b>testssl.sh 3.2.5</b>、<b>Nikto 2.6.1</b>。MiniRecon 负责快速检测，ZAP 做蜘蛛 + 主动扫描，testssl 看 TLS 细节，Nikto 做快速核对；nuclei / Burp CE 本轮没装（前者被仓库闸门判 BLOCK，后者是手动 GUI）。</p>
+</section>
+
+<section class="gsec">
+  <h2>专项教程</h2>
+  <p>sqlmap 的参数多、坑也多，单独写了一篇：<a href="sqlmap-tutorial.html">sqlmap 参数怎么填（完整教程）</a>。模块页里的 map 也是它。</p>
+</section>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

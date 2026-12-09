@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开放重定向 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem active" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>Web 探测<span>/</span>开放重定向</div>
+<h1><span class="h1tag">redir</span>开放重定向</h1>
+<div class="pills"><span class="pill">Web 探测</span><span class="pill ok">本地免授权</span><span class="pill warn">公网需授权</span></div>
+<p class="lead">给目标 URL 的 17 个常见跳转参数塞一个外部域名，看服务端会不会 30x 到站外。</p>
+<p>开放重定向常被用来做钓鱼链接和 OAuth 回调绕过；它只是配置错误，不需要登录。</p><p>只读响应头里的 <code>Location</code>，不跟随跳转后的页面。</p>
+
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>目标 URL</td><td class="mono">http://127.0.0.1:8765/redirect?to=/</td><td>带一个常见跳转参数的 URL；程序会替换参数值并追加其余 16 个。</td><td class="mono">位置参数</td></tr><tr><td>超时（秒）</td><td class="mono">8</td><td>内网 3 秒。</td><td class="mono">--timeout</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>测靶场的跳转参数</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>http://127.0.0.1:8765/redirect?to=/</code></div><div class="fill"><span class="k">超时</span><code>8</code></div><pre class="cmd"><code>python3 minirecon.py redirect &quot;http://127.0.0.1:8765/redirect?to=/&quot;</code></pre><p class="expect"><b>预期：</b>high：参数 <code>to</code> 的 <code>Location</code> 变成 <code>https://mk-redirect.example/</code>。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>白名单站点</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>https://example.com/login</code></div><div class="fill"><span class="k">超时</span><code>8</code></div><pre class="cmd"><code>python3 minirecon.py redirect &quot;https://example.com/login&quot; --authorized --yes</code></pre><p class="expect"><b>预期：</b>info：参数被忽略，或只允许站内相对路径。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>high</b> 参数值被拼进 Location 且指向外部域。</li><li><b>info</b> 参数无效 / 白名单 / 没有 30x 响应。</li><li><b>已有参数也被测</b> URL 自带的参数会一起测，输出里会标注。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>只测 GET 参数和 URL 里已有的参数，不测 POST。</li><li>命中不等于可利用：带 token 的跳转、OAuth 回调还要看白名单和流程。</li><li>不跟随跳转后的页面，只看响应头。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="refl.html"><span>refl</span>XSS 反射</a><a href="leak.html"><span>leak</span>信息泄露</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

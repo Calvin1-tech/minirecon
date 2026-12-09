@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安全自检流程 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>工作流<span>/</span>安全自检</div>
+<h1><span class="h1tag">audit</span>安全自检流程</h1>
+<div class="pills"><span class="pill">工作流</span><span class="pill ok">仅自有 / 授权目标</span></div>
+<p class="lead">扫描器不会替你做决定：MiniRecon 逐点确认，ZAP 做蜘蛛 + 主动扫描，testssl 看 TLS，Nikto 做快速核对；真正值钱的是「授权范围 → 检测 → 人工验证 → 修复 → 回归」这条闭环。</p>
+<div class="note"><b>范围红线：</b>只测你拥有或拿到书面授权的目标；生产能换 staging 就先换；没有时间窗、备份和回滚方案，不做主动扫描。</div>
+
+<h2>01 先写授权范围</h2>
+<p>把下面这张卡填完再开始。口头授权也算证据，但要落成文字：谁批的、管到哪、什么时候能跑。</p>
+<pre class="cmd"><code>项目：&lt;站点名&gt;             环境：staging / prod（prod 需维护窗口）
+目标：https://example.com、10.0.0.5:443    排除：/admin、第三方 CDN、支付回调
+批准人：&lt;姓名 / 工单号&gt;      时间窗：2026-12-07 20:00–22:00
+备份：数据库快照 &lt;id&gt;         回滚：&lt;一键恢复步骤&gt;</code></pre>
+<div class="note ok"><b>先练靶场：</b>第一次用 <code>127.0.0.1:8765</code> 跑，确认命令、字段和输出都看懂了，再换 staging。靶场启动：<code>python3 minirecon.py lab start</code>。</div>
+
+<h2>02 五步闭环</h2>
+<ol class="route">
+  <li><b>侦查：</b>端口扫描（port）→ HTTP 指纹（head）→ Banner（ban）→ 子域（sub）→ 暴露面（exp）。先画「它有什么」。</li>
+  <li><b>配置面：</b>目录爆破（dir）→ 信息泄露（leak）→ 开放重定向（redir）→ CORS（cors）→ SSL / TLS（tls / tls2）。找「门没锁」。</li>
+  <li><b>输入面：</b>XSS（refl）→ SQL 注入（inj）。只在有参数、有表单的地方试；inj 只确认存在，取数交给 sqlmap。</li>
+  <li><b>人工验证：</b>每条 high / medium 自己复现一次，记 URL、参数、载荷、响应片段、时间。复现不了就降级为「待确认」。</li>
+  <li><b>修复 + 回归：</b>修完用同一批命令重跑，结果存 <code>audit/YYYY-MM-DD/</code>；只认「旧问题消失、新问题没增加」。</li>
+</ol>
+<pre class="cmd"><code>mkdir -p audit/$(date +%F) &amp;&amp; cd audit/$(date +%F)
+python3 minirecon.py scan &lt;host&gt;:443 --authorized --json &gt; scan.json
+python3 minirecon.py fingerprint https://&lt;host&gt;/ --authorized --json &gt; head.json
+python3 minirecon.py dirb https://&lt;host&gt;/ --authorized --json &gt; dirb.json
+python3 minirecon.py leak https://&lt;host&gt;/ --authorized --json &gt; leak.json
+python3 minirecon.py cors https://&lt;host&gt;/api/whoami --authorized --json &gt; cors.json
+python3 minirecon.py sqli "https://&lt;host&gt;/search?q=test" --authorized --json &gt; sqli.json</code></pre>
+<p class="expect">第一次不要加 <code>--yes</code>：它会让你手输主机名，那一步就是「这真是我的站吗」的确认。确认流程顺了，再考虑脚本化。</p>
+
+<h2>03 三个外部工具怎么分工</h2>
+<p>MiniRecon 的 21 个模块是「可解释的单点检测」；外部工具补的是它没有的部分：爬虫广度、主动扫描的载荷组合、TLS 细节和常见配置核对。</p>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>工具</th><th>路径 / 版本</th><th>补什么</th><th>一条命令</th></tr></thead><tbody>
+<tr><td>MiniRecon</td><td class="mono">minirecon.py（19 模块）</td><td>快速、可解释的单点检测；结果直接给字段和证据</td><td class="mono wrap">python3 minirecon.py scan …</td></tr>
+<tr><td>OWASP ZAP</td><td class="mono">/Applications/ZAP.app<br>2.17.1</td><td>蜘蛛 + 被动 / 主动扫描，补爬虫、组合漏洞、CSRF 缺失等</td><td class="mono wrap">zap.sh -cmd -quickurl …</td></tr>
+<tr><td>testssl.sh</td><td class="mono">/opt/homebrew/bin/testssl.sh<br>3.2.5</td><td>TLS 协议 / 套件 / 证书链 / HSTS 细节</td><td class="mono wrap">testssl.sh --color 0 https://…</td></tr>
+<tr><td>Nikto</td><td class="mono">/opt/homebrew/bin/nikto<br>2.6.1</td><td>快速核对常见配置问题（噪音大，逐条人工核）</td><td class="mono wrap">nikto -h http://… -ask no</td></tr>
+</tbody></table></div>
+<div class="note"><b>这轮没装的：</b>nuclei 被 <code>repo-vet</code> 判 BLOCK（guarddog 在测试文件里命中疑似外联 URL，属于启发式误报特征，但按「BLOCK 不装」的闸门先放掉）；Burp CE 是手动 GUI，不属于「装完就能跑」的工具。需要时再单独评估。</div>
+
+<h2>04 三条命令，先打靶场</h2>
+<p>下面三条 2026-12-07 在本机实测过（靶场 127.0.0.1:8765、example.com）。</p>
+<p><b>ZAP 一次性快速扫描</b>（会先下扫描规则，第一次几分钟；结果写 HTML/JSON/XML，看扩展名）：</p>
+<pre class="cmd"><code>/Applications/ZAP.app/Contents/Java/zap.sh -cmd -quickurl http://127.0.0.1:8765/ -quickout /tmp/zap-lab.html -quickprogress</code></pre>
+<p class="expect"><b>预期：</b>蜘蛛 → 被动 → 主动扫描，最后写报告。对靶场实测报出 Cross Site Scripting (Reflected)、SQL Injection、Absence of Anti-CSRF Tokens、CSP / X-Frame-Options / X-Content-Type-Options 缺失。</p>
+<p><b>testssl.sh 看 TLS</b>（纯 HTTP 端口会报 <code>wrong version number</code>，这是预期）：</p>
+<pre class="cmd"><code>testssl.sh --color 0 https://example.com</code></pre>
+<p class="expect"><b>预期：</b>逐项列出 SSLv2/3、TLS 1.0–1.3、套件、证书链、HSTS。示例站实测：TLS 1.2 正常、TLS 1.0/1.1 仍被标记为 deprecated（该项是服务端配置，不是扫描器的判断）。</p>
+<p><b>Nikto 快速核对</b>（噪音大，只当提示）：</p>
+<pre class="cmd"><code>nikto -h http://127.0.0.1:8765 -maxtime 120 -ask no</code></pre>
+<p class="expect"><b>预期：</b>对靶场 3 秒 7940 个请求，报 6 条缺失安全头 + 1 条 X-Frame-Options 弃用提示；没有 CGI 目录会跳过 CGI 测试。</p>
+
+<h2>05 结果怎么读，漏洞怎么修</h2>
+<p>统一按四件事记：<b>严重级别、证据、复现步骤、修复建议</b>。扫描器的 high 不等于可利用；先复现，再定级。</p>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>问题</th><th>常见来源</th><th>修法</th></tr></thead><tbody>
+<tr><td>安全头缺失</td><td>为通过合规扫描而临时加</td><td>网关 / 框架统一加 CSP（含 frame-ancestors）、HSTS、X-Content-Type-Options、Referrer-Policy、Permissions-Policy</td></tr>
+<tr><td>Cookie 属性</td><td>登录态、会话</td><td>HttpOnly + Secure + SameSite=Lax/Strict；别把 token 放 URL</td></tr>
+<tr><td>TLS 配置</td><td>旧协议、弱套件</td><td>只留 TLS 1.2/1.3，禁用 1.0/1.1 与 RC4/3DES，证书自动续期</td></tr>
+<tr><td>CORS 过宽</td><td>接口跨域</td><td>白名单 Origin；禁止 <code>*</code> 与 credentials 同时出现</td></tr>
+<tr><td>开放重定向</td><td>登录回跳、分享链接</td><td>只允许站内相对路径或白名单域名</td></tr>
+<tr><td>SQL 注入</td><td>拼接 SQL</td><td>参数化查询 / ORM；关闭详细报错；最小权限数据库账号</td></tr>
+<tr><td>反射型 XSS</td><td>搜索、错误页回显</td><td>输出编码 + CSP；别用 innerHTML 拼用户输入</td></tr>
+<tr><td>目录 / 备份泄漏</td><td>.git、.env、backup.zip</td><td>删文件 + Web 服务器 deny；部署流水线加检查</td></tr>
+<tr><td>依赖 / 密钥</td><td>npm、pip、Git 历史</td><td><code>npm audit</code> / <code>pip-audit</code>；gitleaks 扫历史，泄露即轮换</td></tr>
+</tbody></table></div>
+
+<h2>06 报告模板</h2>
+<pre class="cmd"><code>标题：反射型 XSS（search?q）
+级别：high（已复现）
+位置：https://&lt;host&gt;/search?q=&lt;payload&gt;
+证据：请求 / 响应片段、截图、时间
+复现：1) 打开 … 2) 输入 … 3) 观察 …
+影响：会话被窃取 / 钓鱼
+修复：输出编码 + CSP；回归结果：已修复</code></pre>
+<p>每轮结束把 JSON / HTML 报告存 <code>audit/YYYY-MM-DD/</code>，修复前后各一份；回归只看「旧问题消失 + 新问题没有增加」。</p>
+
+<h2>07 边界</h2>
+<ul class="pits">
+  <li>未授权目标一律不扫。学校、公司、客户系统不属于你——即使能打开。</li>
+  <li>主动扫描会发大量请求：生产必须维护窗口 + 限速；MiniRecon 没有内置限速，自己控制频率。</li>
+  <li>别在 prod 上跑 sqlmap <code>--risk=3</code> / <code>--dump</code>；只对确认点、只读参数。</li>
+  <li>报告别直接贴公网：常带内部 IP、路径、Cookie、账号线索。</li>
+</ul>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>端口扫描 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem active" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>侦察<span>/</span>端口扫描</div>
+<h1><span class="h1tag">port</span>端口扫描</h1>
+<div class="pills"><span class="pill">侦察</span><span class="pill ok">本地免授权</span><span class="pill warn">公网需授权</span></div>
+<p class="lead">先看一台主机开了哪些 TCP 端口；目标是 http(s) 时会顺带抓 HTTP 指纹和缺失安全头。</p>
+<p>扫描结果是后面所有动作的地图：先知道 8765、8000、6379 里哪个在听，再决定用指纹、目录爆破还是 Banner。</p><p>它只做 TCP connect，快、安静、不发应用层探测包；代价是拿不到「端口后面到底是什么软件」——那是 HTTP 指纹和 Banner 的事。</p>
+
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>目标</td><td class="mono">127.0.0.1:8765</td><td>IP、域名或完整 URL。填 URL 时只取主机名；http(s) 目标会额外抓一次 HTTP 指纹。</td><td class="mono">位置参数</td></tr><tr><td>端口</td><td class="mono">留空 = 32 个常见端口</td><td>支持逗号列表和区间，如 <code>80,443,8000-8100</code>。全量扫描请自己写 <code>1-65535</code>。</td><td class="mono">--ports</td></tr><tr><td>单口超时（秒）</td><td class="mono">1</td><td>内网 1 秒够；跨公网或高延迟链路填 2–3。</td><td class="mono">--timeout</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>在本地靶场上扫一遍</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>127.0.0.1:8765</code></div><div class="fill"><span class="k">端口</span><code>留空</code></div><div class="fill"><span class="k">单口超时</span><code>1</code></div><pre class="cmd"><code>python3 minirecon.py scan 127.0.0.1:8765</code></pre><p class="expect"><b>预期：</b>摘要「扫描 32 个端口，M 个开放」；<b>8765/tcp</b> 一张 info 卡。本机若还有别的服务（比如 8000）会一起列出，属正常。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>对 HTTP 目标顺便拿指纹</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>http://127.0.0.1:8765/</code></div><div class="fill"><span class="k">端口</span><code>留空</code></div><div class="fill"><span class="k">单口超时</span><code>1</code></div><pre class="cmd"><code>python3 minirecon.py scan http://127.0.0.1:8765/ --json</code></pre><p class="expect"><b>预期：</b>除端口外多一张「缺少安全响应头」low 卡（CSP / X-Frame-Options / X-Content-Type-Options）。</p></div></section><section class="ex"><div class="exh"><span class="exn">03</span><h3>只扫指定端口</h3></div><div class="exb"><div class="fill"><span class="k">目标</span><code>127.0.0.1</code></div><div class="fill"><span class="k">端口</span><code>8000-8100</code></div><div class="fill"><span class="k">单口超时</span><code>2</code></div><pre class="cmd"><code>python3 minirecon.py scan 127.0.0.1 --ports 8000-8100 --timeout 2</code></pre><p class="expect"><b>预期：</b>只发这一段端口的连接，结果更少、更快；适合已经知道服务大致范围时复查。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>开放端口 8765/tcp</b> info：端口在听，<code>detail</code> 里是内置服务名（如 http-alt）或 unknown。</li><li><b>缺少安全响应头</b> low：只对 http(s) 目标出现；不是漏洞，是浏览器侧的加固建议。</li><li><b>没有开放端口</b> 常见端口都关着不是失败——换端口表，或先确认目标真的在跑。</li><li><b>超时与耗时</b> 每个端口单独计时，超时只跳过那一个，不中断整体扫描。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>只做 TCP connect，不是 SYN 半开扫描；会有连接日志，授权范围内再做。</li><li>不做服务版本识别，unknown 端口请交给 Banner 抓取。</li><li>公网目标需要 <code>--authorized</code>（终端还会要求手输主机名）；内网和本机自动放行。</li><li>扫描自己家宽的公网 IP 时，结果可能只是 NAT 环回（hairpin），不能证明外网真能连进来。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="ban.html"><span>ban</span>Banner 抓取</a><a href="head.html"><span>head</span>HTTP 指纹</a><a href="exp.html"><span>exp</span>暴露面自检</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

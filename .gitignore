@@ -1,0 +1,12 @@
+# 运行时数据不提交
+reports/
+cache/
+lab/lab.db
+lab/__pycache__/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网络诊断 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem active" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>侦察<span>/</span>网络诊断</div>
+<h1><span class="h1tag">net</span>网络诊断</h1>
+<div class="pills"><span class="pill">侦察</span><span class="pill ok">无需授权</span></div>
+<p class="lead">调用系统 ping / traceroute / whois，回答「通不通、经过谁、归谁」。</p>
+<p>端口扫描告诉你端口开着，但连接失败时要用 ping/traceroute 分清：目标没起、链路不通，还是被防火墙拦。</p><p>whois 查 IP/域名归属，配合 PTR 能判断一个地址是家宽、机房还是 CDN。</p>
+
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>动作</td><td class="mono">ping</td><td>下拉三选一：ping、traceroute、whois。动作不同，后面的目标含义也不同。</td><td class="mono">子命令</td></tr><tr><td>目标</td><td class="mono">127.0.0.1</td><td>IP 或域名；whois 也可以查域名。</td><td class="mono">位置参数</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>先 ping 一下</h3></div><div class="exb"><div class="fill"><span class="k">动作</span><code>ping</code></div><div class="fill"><span class="k">目标</span><code>127.0.0.1</code></div><pre class="cmd"><code>python3 minirecon.py net ping 127.0.0.1</code></pre><p class="expect"><b>预期：</b>4 packets transmitted, 4 received, 0.0% packet loss；round-trip min/avg/max 约 0.067/0.088/0.132 ms。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>看路径</h3></div><div class="exb"><div class="fill"><span class="k">动作</span><code>traceroute</code></div><div class="fill"><span class="k">目标</span><code>127.0.0.1</code></div><pre class="cmd"><code>python3 minirecon.py net traceroute 127.0.0.1</code></pre><p class="expect"><b>预期：</b>本机只有一跳：<code>1 localhost (127.0.0.1) …</code>；公网目标会列出沿途网关（最多 12 跳）。</p></div></section><section class="ex"><div class="exh"><span class="exn">03</span><h3>查归属</h3></div><div class="exb"><div class="fill"><span class="k">动作</span><code>whois</code></div><div class="fill"><span class="k">目标</span><code>example.com</code></div><pre class="cmd"><code>python3 minirecon.py net whois example.com</code></pre><p class="expect"><b>预期：</b>输出 whois 原文行数；系统没装 whois 时会明确报「缺少 whois」。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>Ping 结果</b> 只摘丢包率和 rtt 两行；完整原文放在 CLI 的 output 里。</li><li><b>traceroute 完成</b> 只报行数；具体每一跳在 CLI 文本输出里看。</li><li><b>whois 完成</b> 同样只报行数；JSON 里带 output 原文。</li><li><b>超时 / 缺少命令</b> low：单次命令最多 40 秒；系统没有对应命令会直接说明。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>依赖系统命令：macOS 自带 ping/traceroute/whois，精简容器里可能没有。</li><li>ICMP 被拦不代表 TCP 不通；服务是否可用看端口和 HTTP。</li><li>traceroute 内置最多 12 跳，更远的目标会截断。</li><li>whois 查询走公网，慢是正常的；不需要授权勾选。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="res.html"><span>res</span>DNS 查询</a><a href="port.html"><span>port</span>端口扫描</a><a href="exp.html"><span>exp</span>暴露面自检</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

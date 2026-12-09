@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shodan 档案 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem active" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>侦察<span>/</span>Shodan 档案</div>
+<h1><span class="h1tag">shod</span>Shodan 档案</h1>
+<div class="pills"><span class="pill">侦察</span><span class="pill ok">无需授权</span></div>
+<p class="lead">查 Shodan 的全网普查档案：这个 IP 过去被扫到开过哪些端口、有哪些 PTR 主机名、服务指纹（CPE）和关联 CVE。不向目标发包，也不用注册或 API key。</p>
+<p>自己 scan 只能看到「此刻」；Shodan 的档案能告诉你「过去」——端口曾经开过、服务版本曾经是什么、有没有被标过 CVE。</p><p>数据源是 Shodan 官方免费接口 InternetDB（<code>internetdb.shodan.io</code>）：无 key、无注册、限速宽松，每周更新一次。</p><p>它只读别人扫好的结果，没有任何包发到目标上，所以不需要勾「已获授权」——这也是它和 scan / banner 最大的区别。</p>
+<div class="note">周更快照：查得到不代表现在还开着，查不到也不代表没暴露。要确认「现在」，用 <code>scan</code> 或 <code>banner</code> 自己扫一次。</div>
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>IP 或域名</td><td class="mono">1.1.1.1</td><td>公网 IP 最直接；填域名会先在本机解析出 A/AAAA 再查。填 <code>self</code> 先查本机出口 IP。</td><td class="mono">位置参数</td></tr><tr><td>超时（秒）</td><td class="mono">8</td><td>只影响访问 internetdb.shodan.io，和目标无关。</td><td class="mono">--timeout</td></tr><tr><td>跳过缓存</td><td class="mono">默认用缓存</td><td>结果默认写进 <code>cache/internetdb/</code>，7 天内重复查同一 IP 不再走网络。</td><td class="mono">--no-cache</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>查一个有档案的 IP</h3></div><div class="exb"><div class="fill"><span class="k">IP 或域名</span><code>1.1.1.1</code></div><div class="fill"><span class="k">超时</span><code>8</code></div><div class="fill"><span class="k">跳过缓存</span><code>否</code></div><pre class="cmd"><code>python3 minirecon.py shodan 1.1.1.1</code></pre><p class="expect"><b>预期：</b>摘要「10 个端口、3 个主机名、1 个 CPE、0 个关联 CVE」；卡片列出 53/80/443/2082/2086/2087/2095/2096/8443/8880，CPE 为 <code>cpe:/a:cloudflare:cloudflare</code>，标签 <code>pqc</code>。三个主机名是共享 PTR，不代表都在这台机器上。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>查一个没被索引的地址</h3></div><div class="exb"><div class="fill"><span class="k">IP 或域名</span><code>203.0.113.5</code></div><div class="fill"><span class="k">超时</span><code>8</code></div><div class="fill"><span class="k">跳过缓存</span><code>否</code></div><pre class="cmd"><code>python3 minirecon.py shodan 203.0.113.5</code></pre><p class="expect"><b>预期：</b>只出现一张 info 卡「Shodan 没有这个 IP 的记录」，退出码仍是 0。404 是正常结果，不是查询失败。</p></div></section><section class="ex"><div class="exh"><span class="exn">03</span><h3>看自己公网 IP 在别人眼里长什么样</h3></div><div class="exb"><div class="fill"><span class="k">IP 或域名</span><code>self</code></div><div class="fill"><span class="k">超时</span><code>8</code></div><div class="fill"><span class="k">跳过缓存</span><code>是</code></div><pre class="cmd"><code>python3 minirecon.py shodan self</code></pre><p class="expect"><b>预期：</b>先查本机出口 IP（可能受 CGNAT 影响），再列出它的历史档案；只有内网地址才会多一张「这是内网 / 保留地址」的低置信度提示卡。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>Shodan 历史档案</b> info：端口数 / 主机名数 / CPE 数 / CVE 数的汇总，并写明这次是实时查还是本地缓存、抓取时间。</li><li><b>历史开放端口</b> info：Shodan 最后一轮扫到过的端口清单，一个端口一条汇总。</li><li><b>风险端口</b> medium/high：FTP、Telnet、RDP、VNC、MySQL、PostgreSQL、Redis、MongoDB、Elasticsearch 曾对公网开放；卡里附了 banner 复核命令。</li><li><b>关联漏洞</b> high（置信度低）：Shodan 按服务版本匹配的 CVE，必须自己确认版本，别直接当结论。</li><li><b>指纹（CPE）</b> info：Shodan 识别出的软件指纹，例如 <code>cpe:/a:apache:http_server</code>。</li><li><b>共享主机名（PTR）</b> info：反向解析出来的域名。一个 IP 常被大量虚拟主机 / CDN 共用，名字多不代表都是它的服务。</li><li><b>没有记录</b> info：HTTP 404 的正常解释——查不到 ≠ 没暴露。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>这是周更快照，不是实时状态；用它判断「现在有没有洞」会翻车。</li><li>PTR 主机名、CPE 都是 Shodan 侧的推断，可能过期或误判（虚拟主机 / CDN 共享 IP 时尤其明显）。</li><li>内网 / 保留地址偶尔也有数据（多来自蜜罐或误报），别当成你内网的真实状态。</li><li>公开索引不等于授权：查到端口后再去访问 / 攻击，仍然是未授权访问。</li><li>InternetDB 免费仅限非商业用途；商业使用需要向 Shodan 买 license。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="exp.html"><span>exp</span>暴露面自检</a><a href="ban.html"><span>ban</span>Banner 抓取</a><a href="port.html"><span>port</span>端口扫描</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

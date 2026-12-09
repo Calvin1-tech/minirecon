@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# MiniRecon — 授权安全测试教学工具
+# Copyright (C) 2026 Calvin
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# 本程序是自由软件：你可以依据 GNU GPL v3（或更新版本）再分发 / 修改；
+# 不提供任何担保。详见根目录 LICENSE。
+
+"""MiniRecon 端到端自测：起靶场 + 起控制台 → 跑各模块 → 断言 → 停服。
+
+只用标准库；每个检查项打印 PASS / FAIL，最后返回失败数量。
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+PORT = 8799
+WEB_PORT = 8798
+PY = sys.executable
+TEST_ASSETS_DB = BASE / "cache" / "selftest-assets.db"
+JWT = (
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
+    "eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ."
+    "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+)
+
+
+def wait_port(port: int, timeout: float = 12.0) -> bool:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.3):
+                return True
+        except OSError:
+            time.sleep(0.15)
+    return False
+
+
+def run(args: list) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [PY, str(BASE / "minirecon.py"), *args],
+        capture_output=True, text=True, timeout=90,
+    )
+
+
+def parse(proc: subprocess.CompletedProcess):
+    try:
+        return json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return None
+
+
+def types_of(data: dict) -> list:
+    return [item.get("type", "") for item in (data or {}).get("findings", [])]
+
+
+def main() -> int:
+    # 资产库用独立的测试库，别污染真实的历史快照。
+    os.environ["MINIRECON_ASSETS_DB"] = str(TEST_ASSETS_DB)
+    for suffix in ("", "-wal", "-shm"):
+        Path(str(TEST_ASSETS_DB) + suffix).unlink(missing_ok=True)
+
+    server = subprocess.Popen(
+        [PY, str(BASE / "lab" / "app.py"), "--port", str(PORT), "--reset"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    failed = 0
+    try:
+        if not wait_port(PORT):
+            print("FAIL lab: 端口没有起来")
+            return 1
+        print("PASS lab: 靶场已启动")
+
+        checks = [
+            ("scan", ["scan", f"127.0.0.1:{PORT}", "--json"], "open-port"),
+            ("sqli-get", ["sqli", f"http://127.0.0.1:{PORT}/search?q=apple", "--json"], "sqli-error"),
+            ("sqli-form", ["sqli", f"http://127.0.0.1:{PORT}/", "--json"], "sqli-error"),
+            ("sqli-numeric", ["sqli", f"http://127.0.0.1:{PORT}/item?id=1", "--json"], "sqli-error"),
+            ("dirb", ["dirb", f"http://127.0.0.1:{PORT}/", "--json"], "dir-found"),
+            ("xss", ["xss", f"http://127.0.0.1:{PORT}/reflect?q=hi", "--json"], "xss-reflect"),
+            ("cors", ["cors", f"http://127.0.0.1:{PORT}/api/whoami", "--json"], "cors-wildcard-credential"),
+            ("dns", ["dns", "127.0.0.1", "--json"], "dns-a"),
+            ("codec", ["codec", "MiniRecon", "--op", "sha256", "--json"], "codec-result"),
+            ("jwt", ["jwt", JWT, "--json"], "jwt-part"),
+            ("payload", ["payload", "--lhost", "10.0.0.5", "--lport", "4444", "--json"], "payload"),
+            ("leak", ["leak", f"http://127.0.0.1:{PORT}/leak", "--json"], "leak-aws-key"),
+            ("redirect", ["redirect", f"http://127.0.0.1:{PORT}/redirect?to=/", "--json"],
+             "open-redirect"),
+            ("banner", ["banner", "127.0.0.1", "--ports", str(PORT), "--json"], "banner"),
+            ("expose", ["expose", "127.0.0.1", "--ports", str(PORT), "--timeout", "2", "--json"],
+             "open-port"),
+        ]
+        for name, argv, expected in checks:
+            proc = run(argv)
+            data = parse(proc)
+            if proc.returncode != 0 or data is None:
+                print(f"FAIL {name}: exit {proc.returncode}\n{(proc.stderr or proc.stdout)[-300:]}")
+                failed += 1
+                continue
+            kinds = types_of(data)
+            if expected in kinds:
+                print(f"PASS {name}: {kinds}")
+            else:
+                print(f"FAIL {name}: 期望 {expected}，实际 {kinds}")
+                failed += 1
+
+        # 目录爆破必须能找到靶场故意留的 /admin
+        data = parse(run(["dirb", f"http://127.0.0.1:{PORT}/", "--json"]))
+        found = [item.get("url", "") for item in (data or {}).get("findings", [])]
+        if any(url.rstrip("/").endswith("/admin") for url in found):
+            print(f"PASS dirb-admin: 找到 /admin")
+        else:
+            print(f"FAIL dirb-admin: 实际 {found}")
+            failed += 1
+
+        # TLS 检查：对纯 HTTP 端口应当给出结论（而不是崩溃）
+        proc = run(["tlsconf", "127.0.0.1", "--port", str(PORT), "--json"])
+        data = parse(proc)
+        if proc.returncode == 0 and data and data.get("findings"):
+            print(f"PASS tlsconf: {types_of(data)}")
+        else:
+            print(f"FAIL tlsconf: exit {proc.returncode} stderr={proc.stderr[-200:]!r}")
+            failed += 1
+
+        # 子域名枚举要求域名而不是主机名，参数错误要明确报错
+        proc = run(["subdomain", "localhost", "--json"])
+        if proc.returncode != 0 and "域名" in (proc.stderr or ""):
+            print("PASS subdomain-arg: 参数错误被拒绝")
+        else:
+            print(f"FAIL subdomain-arg: exit {proc.returncode}")
+            failed += 1
+
+        # 连不上时要明确报错，而不是假装“没有发现”
+        proc = run(["sqli", "http://127.0.0.1:9/nope", "--json"])
+        if proc.returncode != 0 and "无法访问" in (proc.stderr or ""):
+            print("PASS unreachable: 连不上时明确报错")
+        else:
+            print(f"FAIL unreachable: exit {proc.returncode} stderr={proc.stderr[-200:]!r}")
+            failed += 1
+
+        # Shodan 模块：域名解析不出 IP 时要明确报错，而不是静默给空结果
+        proc = run(["shodan", "nonexistent.invalid", "--json"])
+        if proc.returncode != 0 and "无法解析" in (proc.stderr or ""):
+            print("PASS shodan-arg: 解析不了就明确报错")
+        else:
+            print(f"FAIL shodan-arg: exit {proc.returncode} stderr={proc.stderr[-200:]!r}")
+            failed += 1
+
+        # ---- 资产库：scan 自动入库 → list 能看到 → diff 给出可读结论 ----
+        proc = run(["assets", "list"])
+        if proc.returncode == 0 and "127.0.0.1" in proc.stdout:
+            print("PASS assets-list: 扫描结果已自动入库")
+        else:
+            print(f"FAIL assets-list: exit {proc.returncode} out={proc.stdout[-200:]!r}")
+            failed += 1
+
+        proc = run(["assets", "diff", "127.0.0.1"])
+        out = proc.stdout + proc.stderr
+        if proc.returncode == 0 and ("快照" in out or "资产变更" in out):
+            print("PASS assets-diff: 快照不足时给出可读提示")
+        else:
+            print(f"FAIL assets-diff: exit {proc.returncode} out={proc.stdout[-200:]!r}")
+            failed += 1
+
+        proc = run(["assets", "prune", "--keep", "5"])
+        if proc.returncode == 0:
+            print("PASS assets-prune: 清理旧快照不报错")
+        else:
+            print(f"FAIL assets-prune: exit {proc.returncode} err={proc.stderr[-200:]!r}")
+            failed += 1
+
+        # ---- 可视化控制台冒烟 ----
+        web = subprocess.Popen(
+            [PY, str(BASE / "web.py"), "--port", str(WEB_PORT), "--no-open"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        try:
+            if not wait_port(WEB_PORT):
+                print("FAIL web: 控制台没有起来")
+                failed += 1
+            else:
+                html = urllib.request.urlopen(f"http://127.0.0.1:{WEB_PORT}/", timeout=5).read().decode()
+                if "MiniRecon" in html and "api/run" in html:
+                    print("PASS web: 控制台页面可访问")
+                else:
+                    print("FAIL web: 页面内容不完整")
+                    failed += 1
+
+                request = urllib.request.Request(
+                    f"http://127.0.0.1:{WEB_PORT}/api/run",
+                    data=json.dumps({"module": "codec",
+                                     "params": {"op": "base64", "text": "MiniRecon"}}).encode(),
+                    headers={"Content-Type": "application/json", "X-MiniRecon": "1"},
+                )
+                result = json.loads(urllib.request.urlopen(request, timeout=30).read())
+                if result.get("ok") and result.get("cards"):
+                    print("PASS web-api: /api/run 返回结果")
+                else:
+                    print(f"FAIL web-api: {str(result)[:200]}")
+                    failed += 1
+
+                # 公网目标未勾选授权，API 必须拒绝
+                request = urllib.request.Request(
+                    f"http://127.0.0.1:{WEB_PORT}/api/run",
+                    data=json.dumps({"module": "scan",
+                                     "params": {"target": "8.8.8.8", "ports": "53"}}).encode(),
+                    headers={"Content-Type": "application/json", "X-MiniRecon": "1"},
+                )
+                result = json.loads(urllib.request.urlopen(request, timeout=30).read())
+                if result.get("ok") is False and "授权" in result.get("summary", ""):
+                    print("PASS web-api-guard: 公网目标被拦下")
+                else:
+                    print(f"FAIL web-api-guard: {str(result)[:200]}")
+                    failed += 1
+
+                # 没有 CSRF 头的 POST 必须 403
+                request = urllib.request.Request(
+                    f"http://127.0.0.1:{WEB_PORT}/api/run",
+                    data=b"{}", headers={"Content-Type": "application/json"},
+                )
+                try:
+                    urllib.request.urlopen(request, timeout=5)
+                    print("FAIL web-csrf: 无 X-MiniRecon 头也通过了")
+                    failed += 1
+                except urllib.error.HTTPError as exc:
+                    print(f"PASS web-csrf: 无自定义头被拒（{exc.code}）")
+        finally:
+            web.terminate()
+            try:
+                web.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                web.kill()
+
+        proc = run(["scan", "8.8.8.8"])
+        if proc.returncode == 2:
+            print("PASS guardrail: 公网目标被拒绝")
+        else:
+            print(f"FAIL guardrail: exit {proc.returncode}")
+            failed += 1
+
+        proc = run(["sqlmap", f"http://127.0.0.1:{PORT}/search?q=1", "--args", "--os-shell"])
+        if proc.returncode == 2:
+            print("PASS guardrail: --os-shell 被拦截")
+        else:
+            print(f"FAIL guardrail: sqlmap 危险参数 exit {proc.returncode}")
+            failed += 1
+
+        return 1 if failed else 0
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            server.kill()
+        for suffix in ("", "-wal", "-shm"):
+            Path(str(TEST_ASSETS_DB) + suffix).unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

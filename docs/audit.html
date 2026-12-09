@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一键体检 · MiniRecon 模块手册</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><i></i>MiniRecon 模块手册</a>
+  <span class="ver">v0.6.0 · 授权测试控制台</span>
+  <nav class="links">
+    <a href="index.html">总览</a>
+    <a href="workflow.html">自检流程</a>
+    <a href="sqlmap-tutorial.html">sqlmap 教程</a>
+    <a href="http://127.0.0.1:8764" rel="noreferrer">控制台 ↗</a>
+  </nav>
+</header>
+<div class="shell">
+  <aside class="side"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem active" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></aside>
+  <div class="content">
+    <nav class="mnav"><div class="grp">侦察</div>
+<a class="mitem" href="port.html"><span class="mtag">port</span>端口扫描</a>
+<a class="mitem" href="head.html"><span class="mtag">head</span>HTTP 指纹</a>
+<a class="mitem" href="res.html"><span class="mtag">res</span>DNS 查询</a>
+<a class="mitem" href="net.html"><span class="mtag">net</span>网络诊断</a>
+<a class="mitem" href="sub.html"><span class="mtag">sub</span>子域名枚举</a>
+<a class="mitem" href="ban.html"><span class="mtag">ban</span>Banner 抓取</a>
+<a class="mitem" href="exp.html"><span class="mtag">exp</span>暴露面自检</a>
+<a class="mitem" href="shod.html"><span class="mtag">shod</span>Shodan 档案</a>
+<a class="mitem" href="ast.html"><span class="mtag">ast</span>资产库</a>
+<div class="grp">Web 探测</div>
+<a class="mitem" href="dir.html"><span class="mtag">dir</span>目录爆破</a>
+<a class="mitem" href="tls.html"><span class="mtag">tls</span>SSL 证书</a>
+<a class="mitem" href="refl.html"><span class="mtag">refl</span>XSS 反射</a>
+<a class="mitem" href="cors.html"><span class="mtag">cors</span>CORS 检测</a>
+<a class="mitem" href="leak.html"><span class="mtag">leak</span>信息泄露</a>
+<a class="mitem" href="redir.html"><span class="mtag">redir</span>开放重定向</a>
+<a class="mitem" href="tls2.html"><span class="mtag">tls2</span>TLS 配置</a>
+<div class="grp">注入</div>
+<a class="mitem" href="inj.html"><span class="mtag">inj</span>SQL 注入</a>
+<a class="mitem" href="sqlmap-tutorial.html"><span class="mtag">map</span>sqlmap</a>
+<div class="grp">工具箱</div>
+<a class="mitem" href="flow.html"><span class="mtag">flow</span>一键工作流</a>
+<a class="mitem" href="audit.html"><span class="mtag">aud</span>一键体检</a>
+<a class="mitem" href="enc.html"><span class="mtag">enc</span>编解码</a>
+<a class="mitem" href="tok.html"><span class="mtag">tok</span>JWT 解析</a>
+<a class="mitem" href="rev.html"><span class="mtag">rev</span>反向 Shell</a></nav>
+    <main>
+<div class="crumb"><a href="index.html">模块手册</a><span>/</span>工具箱<span>/</span>一键体检</div>
+<h1><span class="h1tag">aud</span>一键体检</h1>
+<div class="pills"><span class="pill">工具箱</span><span class="pill ok">本地免授权</span><span class="pill warn">公网需授权</span></div>
+<p class="lead">把「目标画像 → 自动检测 → 攻击面翻译 → 下一步命令」串成一次运行；结果能直接交付、存档或当回归基线。</p>
+<p>前面 20 页是单点检测；真正交付要的是一份带结论的体检：这站是什么、有什么、能打到什么程度、下一步怎么复现。</p><p>它只做检测与翻译，不做利用：can 一栏明确写「可以复现 / 部分 / 不能直接攻击」，不替你下「已拿下」的结论。</p>
+
+<h2>字段怎么填</h2>
+<div class="tablewrap"><table class="tbl"><thead><tr><th>字段</th><th>默认 / 留空</th><th>怎么填</th><th>命令行参数</th></tr></thead><tbody><tr><td>目标 URL</td><td class="mono">http://127.0.0.1:8765/</td><td>http(s) 完整 URL；本地靶场或已获授权的目标。公网必须过授权闸门（命令行 --authorized，控制台勾左下角）。</td><td class="mono">位置参数</td></tr><tr><td>端口</td><td class="mono">留空 = 常见 32 个</td><td>只扫指定端口时填逗号/区间，如 80,443,8000-8100；留空用内置 COMMON_PORTS。</td><td class="mono">--ports</td></tr><tr><td>单请求超时（秒）</td><td class="mono">8</td><td>每个 HTTP 请求 / 单步检测的上限；内网 3-5 秒够，公网 8-10。</td><td class="mono">--timeout</td></tr><tr><td>深度检测</td><td class="mono">勾选</td><td>再跑目录爆破 / XSS / SQL 注入 / 表单；关掉只做画像 + TLS + 泄露 + CORS + 重定向。</td><td class="mono">--no-deep（关闭）</td></tr></tbody></table></div>
+<h2>照这个填</h2>
+<section class="ex"><div class="exh"><span class="exn">01</span><h3>本地靶场全量</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>http://127.0.0.1:8765/</code></div><div class="fill"><span class="k">端口</span><code></code></div><div class="fill"><span class="k">单请求超时（秒）</span><code>8</code></div><div class="fill"><span class="k">深度检测</span><code>勾选</code></div><pre class="cmd"><code>python3 minirecon.py audit &quot;http://127.0.0.1:8765/&quot;</code></pre><p class="expect"><b>预期：</b>约 1 秒；summary <code>高 3 · 中 1 · 低 2 · 信息 7；可直接复现 4 项</code>；发现含 3 个 SQL 注入、<code>/admin</code> 200、缺失 3 个安全头；报告落 <code>reports/&lt;时间&gt;-audit.json</code> 与同名 <code>.md</code>。</p></div></section><section class="ex"><div class="exh"><span class="exn">02</span><h3>公共站点先画像（不深扫）</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>https://example.com/</code></div><div class="fill"><span class="k">深度检测</span><code>不勾选</code></div><pre class="cmd"><code>python3 minirecon.py audit &quot;https://example.com/&quot; --authorized --no-deep</code></pre><p class="expect"><b>预期：</b>只做 DNS / 端口 / HTTP / TLS / 头 / 泄露 / CORS / 重定向，不向目标发目录、XSS、SQL 注入载荷。交互终端还要手输 <code>example.com</code> 确认。</p></div></section><section class="ex"><div class="exh"><span class="exn">03</span><h3>机读输出</h3></div><div class="exb"><div class="fill"><span class="k">目标 URL</span><code>http://127.0.0.1:8765/</code></div><pre class="cmd"><code>python3 minirecon.py audit &quot;http://127.0.0.1:8765/&quot; --json</code></pre><p class="expect"><b>预期：</b>输出 <code>{target, info, findings, plan, summary, text}</code>；findings 每项带 type / severity / title / detail / param / payload。</p></div></section>
+<h2>结果怎么看</h2>
+<ul class="reads"><li><b>summary</b> 高/中/低/信息 计数；「可直接复现 N 项」= can 以「可以」开头的攻击面条数。</li><li><b>目标画像</b> IP、PTR、HTTP 状态/耗时/大小、标题、Server、技术线索、开放端口、WHOIS、缺失头。</li><li><b>发现</b> 按级别排序；high 先看 param / payload，error-based 比 boolean 证据更硬。</li><li><b>攻击面</b> 每条含 technique / can / how；can 三档：可以复现 / 部分 / 不能直接攻击。</li><li><b>已查无问题</b> 泄露、重定向、CORS 等跑完没命中会列在这里，避免「没报 = 没查」。</li><li><b>报告文件</b> reports/&lt;stamp&gt;-audit.json 与 .md；控制台里同一份 JSON。</li></ul>
+<h2>常见坑</h2>
+<ul class="pits"><li>只测「页面和表单」：登录态、API、业务逻辑、前端依赖、服务端 CVE 都不在范围内（报告末尾会写）。</li><li>sqlmap 只是「下一步」：audit 确认注入迹象，取数还要自己跑 map 模块；别把迹象当已经拖库。</li><li>深扫会发真实载荷：生产/公网先 --no-deep 只画像，确认范围再开；--risk 3 不要对生产用。</li><li>布尔型 SQL 注入可能误报（随机 token），看 payload 与 confidence，再手工复现一次。</li><li>公网目标必须过授权闸门：命令行 --authorized（非交互加 --yes），控制台勾左下角；只测自有或书面授权的目标。</li></ul>
+<h2>相关模块</h2>
+<div class="rel"><a href="flow.html"><span>flow</span>一键工作流</a><a href="sqlmap-tutorial.html"><span>map</span>sqlmap</a><a href="inj.html"><span>inj</span>SQL 注入</a><a href="exp.html"><span>exp</span>暴露面自检</a><a href="refl.html"><span>refl</span>XSS 反射</a></div>
+
+    </main>
+    <footer class="foot">MiniRecon v0.6.0 · 模块手册 · 更新于 2026-12-09 · 仅用于你拥有或已获授权的目标</footer>
+  </div>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>
