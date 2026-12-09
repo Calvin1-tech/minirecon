@@ -31,7 +31,7 @@
 
 <p align="center">
   <img src="web/preview.png" width="49%" alt="控制台">
-  <img src="web/preview-expose.png" width="49%" alt="检测结果">
+  <img src="web/preview-expose.png" width="49%" alt="资产库变更对比">
 </p>
 
 ## 它是什么

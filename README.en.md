@@ -31,7 +31,7 @@ A zero-dependency Python toolkit · a web console bound to `127.0.0.1` only · a
 
 <p align="center">
   <img src="web/preview.png" width="49%" alt="Console">
-  <img src="web/preview-expose.png" width="49%" alt="Results">
+  <img src="web/preview-expose.png" width="49%" alt="Asset library diff">
 </p>
 
 ## What it is
