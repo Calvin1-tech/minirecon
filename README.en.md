@@ -34,6 +34,10 @@ A zero-dependency Python toolkit · a web console bound to `127.0.0.1` only · a
   <img src="web/preview-expose.png" width="49%" alt="Asset library diff">
 </p>
 
+<p align="center">
+  <img src="web/preview-report.png" width="86%" alt="Single-file HTML report">
+</p>
+
 ## What it is
 
 Not a distribution, no kernel changes, no bundled Kali toolset. It is a **zero-dependency Python layer**: the CLI and the local web console call the same detection functions, and the heavy lifting still comes from the system's TCP/HTTP stack and upstream sqlmap.
