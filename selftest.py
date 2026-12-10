@@ -357,6 +357,10 @@ def main() -> int:
                     print(f"PASS plugins: 插件列表可读，spring-actuator 命中 {len(hits)} 条")
                 else:
                     print(f"FAIL plugins: list={listing.returncode} run={sample.returncode} hits={len(hits)}")
+                    print(f"  listing.out={listing.stdout[:300]!r}")
+                    print(f"  listing.err={listing.stderr[:300]!r}")
+                    print(f"  sample.out={sample.stdout[:400]!r}")
+                    print(f"  sample.err={sample.stderr[:400]!r}")
                     failed += 1
 
                 # 资产总览：控制台仪表盘接口返回 totals / rows / top_ports
