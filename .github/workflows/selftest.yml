@@ -52,6 +52,16 @@ jobs:
           python minirecon.py --version
           python minirecon.py report --help > /dev/null
 
+      - name: 调试 actuator（临时）
+        shell: bash
+        run: |
+          python lab/app.py --port 8790 --reset > /tmp/labdbg.log 2>&1 &
+          sleep 3
+          echo "curl-status: $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8790/actuator/env)"
+          python minirecon.py plugin spring-actuator 127.0.0.1:8790 --json
+          echo "--- lab log ---"; tail -5 /tmp/labdbg.log
+          kill %1 2>/dev/null || true
+
       - name: 端到端自测（起靶场 + 起控制台 + 跑全部模块）
         shell: bash
         run: |
