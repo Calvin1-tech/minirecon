@@ -361,6 +361,16 @@ def main() -> int:
                     print(f"  listing.err={listing.stderr[:300]!r}")
                     print(f"  sample.out={sample.stdout[:400]!r}")
                     print(f"  sample.err={sample.stderr[:400]!r}")
+                    import urllib.request as _ur
+                    for path in ("/actuator/env", "/actuator/heapdump"):
+                        try:
+                            resp = _ur.urlopen(f"http://127.0.0.1:8765{path}", timeout=5)
+                            print(f"  probe {path}: HTTP {resp.status}")
+                        except Exception as exc:  # noqa: BLE001
+                            print(f"  probe {path}: {type(exc).__name__}: {exc}")
+                    lab = BASE / "cache" / "selftest-lab.log"
+                    if lab.exists():
+                        print(f"  lab.log tail={lab.read_text(encoding='utf-8', errors='replace')[-400:]!r}")
                     failed += 1
 
                 # 资产总览：控制台仪表盘接口返回 totals / rows / top_ports
