@@ -347,31 +347,31 @@ def main() -> int:
                     print(f"FAIL web-assess: {str(result)[:200]} report={report} served={served}")
                     failed += 1
 
-                # 插件：列表能读出内置插件，命中规则能产出结论
-                listing = run(["plugins"])
-                sample = run(["plugin", "spring-actuator", "127.0.0.1:8765", "--json"])
-                hits = []
-                if sample.returncode == 0:
-                    hits = json.loads(sample.stdout).get("findings") or []
-                if listing.returncode == 0 and "spring-actuator" in listing.stdout and hits:
-                    print(f"PASS plugins: 插件列表可读，spring-actuator 命中 {len(hits)} 条")
-                else:
-                    print(f"FAIL plugins: list={listing.returncode} run={sample.returncode} hits={len(hits)}")
-                    print(f"  listing.out={listing.stdout[:300]!r}")
-                    print(f"  listing.err={listing.stderr[:300]!r}")
-                    print(f"  sample.out={sample.stdout[:400]!r}")
-                    print(f"  sample.err={sample.stderr[:400]!r}")
-                    import urllib.request as _ur
-                    for path in ("/actuator/env", "/actuator/heapdump"):
-                        try:
-                            resp = _ur.urlopen(f"http://127.0.0.1:8765{path}", timeout=5)
-                            print(f"  probe {path}: HTTP {resp.status}")
-                        except Exception as exc:  # noqa: BLE001
-                            print(f"  probe {path}: {type(exc).__name__}: {exc}")
-                    lab = BASE / "cache" / "selftest-lab.log"
-                    if lab.exists():
-                        print(f"  lab.log tail={lab.read_text(encoding='utf-8', errors='replace')[-400:]!r}")
-                    failed += 1
+                # 插件：自带一个临时靶场，不依赖前面靶场是否还活着
+                plugin_port = PORT + 1
+                print(f"  plugin lab：{server.poll()}（早先靶场进程状态，None=还活着）")
+                plugin_lab = subprocess.Popen(
+                    [PY, str(BASE / "lab" / "app.py"), "--port", str(plugin_port), "--reset"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                try:
+                    listing = run(["plugins"])
+                    hits = []
+                    if wait_port(plugin_port):
+                        sample = run(["plugin", "spring-actuator", f"127.0.0.1:{plugin_port}", "--json"])
+                        if sample.returncode == 0:
+                            hits = json.loads(sample.stdout).get("findings") or []
+                    if listing.returncode == 0 and "spring-actuator" in listing.stdout and hits:
+                        print(f"PASS plugins: 插件列表可读，spring-actuator 命中 {len(hits)} 条")
+                    else:
+                        print(f"FAIL plugins: list={listing.returncode} hits={len(hits)}")
+                        failed += 1
+                finally:
+                    plugin_lab.terminate()
+                    try:
+                        plugin_lab.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        plugin_lab.kill()
 
                 # 资产总览：控制台仪表盘接口返回 totals / rows / top_ports
                 request = urllib.request.Request(
